@@ -10215,6 +10215,8 @@ requestAnimationFrame(frame);
     X+' #tbl .mk .lgb{left:9px;top:7px;width:42px;height:30px;background:none}'+X+' #tbl .mk .lgb svg{display:block;width:100%;height:100%;fill:currentColor}'+
     X+'.intro:not(.hgo):not(.colls):not(.orb):not(.qvp) #tbl .mk .lgw{opacity:1;transform:none;pointer-events:auto}'+
     X+'.intro:not(.hgo):not(.colls):not(.orb):not(.qvp) #tbl .mk .lgb{opacity:0;transform:scale(2.2)}'+
+    /* v319: during the welcome the logo is the whole wordmark, not the bars */
+    X+'.oi #tbl .mk{width:160px!important;height:123px!important}'+X+'.oi #tbl .mk .lgw{opacity:1;transform:none;pointer-events:auto}'+X+'.oi #tbl .mk .lgb{opacity:0;transform:scale(2.2)}'+
     X+' #tbl .mk:focus-visible{outline:2px solid #2C3CF0;outline-offset:4px}'+
     '@media (prefers-color-scheme:dark){'+X.replace('html:root','html:root:not([data-theme="light"])')+' #tbl .mk{color:#FFFFFF;background:#121211!important}}'+
     'html[data-theme="dark"] body:not(#lg1):not(#lg2):not(#lg3) #tbl .mk,'+X+'.logo-light #tbl .mk{color:#FFFFFF;background:#121211!important}'+
@@ -10624,7 +10626,7 @@ requestAnimationFrame(frame);
   var G='linear-gradient(90deg,#FF3838 0%,#D93A62 18%,#B33F86 36%,#8C47A6 52%,#6C55A3 68%,#4E5FA4 86%,#4A5FA0 100%)';
   var css='#oi{position:fixed;inset:0;z-index:50;background:#FFFFFF;display:none;overflow:hidden;transition:transform .9s cubic-bezier(.76,0,.24,1),opacity .6s ease}body.oi #oi{display:block}#oi.out{transform:translateY(-100%)}'+
     '#oi .hd{position:absolute;left:0;right:0;top:var(--oit,150px);text-align:center;font-family:var(--sans,"Helvetica Neue",Helvetica,Arial,sans-serif);font-weight:700;letter-spacing:-.045em;line-height:.9;user-select:none}'+
-    '#oi .l{display:block;white-space:nowrap;font-size:var(--oif,132px);padding:0 .1em}#oi .l1{color:#121211;font-weight:400;letter-spacing:-.035em}#oi .l{line-height:1.08}'+
+    '#oi .l{display:block;white-space:nowrap;font-size:var(--oif,132px);padding:0 .1em}#oi .l1{color:#121211;font-weight:400;letter-spacing:-.035em}#oi .l{line-height:1.0}html body #oi .w{overflow:visible!important;padding:0!important;margin:0!important;vertical-align:baseline!important}html body #oi .ch{padding:.16em .08em .18em!important;margin:-.16em -.08em -.18em!important;vertical-align:baseline!important}html body #oi .ch i{display:none!important}#oi .l2,#oi .l3{letter-spacing:-.04em}'+
     '#oi .ch{display:inline-block;position:relative;background:'+G+' fixed;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;transition:transform .7s cubic-bezier(.16,1,.3,1),opacity .5s ease;padding-bottom:.12em;margin-bottom:-.12em}'+
     '#oi .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.14em;margin-bottom:-.14em}#oi .l3 .ch.up{transform:translateY(110%)}#oi .l3 .ch.gone{transform:translateY(-110%)}'+
     '#oi .ch i{position:absolute;left:.02em;right:.02em;bottom:.2em;height:.72em;border-radius:.05em;background:#E7E5E1 center/cover no-repeat;opacity:0;transform:scale(.6);transition:opacity .18s ease,transform .32s cubic-bezier(.16,1,.3,1)}'+
@@ -10638,12 +10640,12 @@ requestAnimationFrame(frame);
   var RM=matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   function pic(c){return c.im||(window.THUMBURL&&THUMBURL[c.s])||c.th||""}
   function letters(t,cls){return t.split(" ").map(function(w){return '<span class="w">'+w.split("").map(function(ch){return '<span class="ch'+(cls?' '+cls:'')+'">'+ch.replace(/&/,"&amp;")+'<i></i></span>'}).join("")+'</span>'}).join(" ")}
-  O.querySelector(".l2").innerHTML=letters("Search top creative work");
+  O.querySelector(".l2").innerHTML=letters("Where creative professionals");
   var IMG={};CATS.forEach(function(k){var l=CASES.filter(function(c){return (c.show||[]).indexOf("OS")>=0&&(c.ds||[]).some(function(d){return k[1].test(d)})});if(l.length<3)l=CASES.filter(function(c){return (c.ds||[]).some(function(d){return k[1].test(d)})});IMG[k[0]]=l.map(pic).filter(Boolean)});
   var CATS2=CATS.filter(function(k){return IMG[k[0]]&&IMG[k[0]].length>=2}),ci=0,T=[];
   function later(f,ms){T.push(setTimeout(f,ms))}
   function clear(){T.forEach(clearTimeout);T=[]}
-  function fit(){var W=innerWidth,H=innerHeight,f=Math.min(W*.092,H*.165);O.style.setProperty("--oif",f+"px");
+  function fit(){var W=innerWidth,H=innerHeight,f=Math.min(W*.092,H*.165);O.style.setProperty("--oif",f+"px");/* v318: one size for the three lines, the widest (the second) filling 95% of the width; the lines sit close, centred */var l2=O.querySelector(".l2");if(l2&&l2.scrollWidth){f=Math.min(f*W*.95/l2.scrollWidth,H*.2);O.style.setProperty("--oif",f+"px")}O.querySelector(".l3").style.fontSize="";var top=Math.max(172,H*.19);O.style.setProperty("--oit",top+"px");var hb=O.querySelector(".hd").getBoundingClientRect().bottom;var barTop=Math.min(H-170,hb+Math.max(48,H*.1));document.body.style.setProperty("--oib",(H-barTop-65)+"px");document.body.style.setProperty("--oil",(barTop+65+Math.max(40,H*.065))+"px");return;
     var l1=O.querySelector(".l1");if(l1.scrollWidth>W){f*=W/l1.scrollWidth*.97;O.style.setProperty("--oif",f+"px")}
     var l3=O.querySelector(".l3");if(l3.scrollWidth>W*.98){O.style.setProperty("--oif3",(f*W*.94/l3.scrollWidth)+"px");l3.style.fontSize=(f*W*.94/l3.scrollWidth)+"px"}else l3.style.fontSize="";
     var top=Math.max(110,H*.18);O.style.setProperty("--oit",top+"px");var hb=O.querySelector(".hd").getBoundingClientRect().bottom;
@@ -10660,7 +10662,7 @@ requestAnimationFrame(frame);
     chs.forEach(function(ch,j){later(function(){ch.classList.add("gone")},tl+520+j*30)});
     later(function(){ci++;word2()},tl+520+chs.length*30+520)}
   function word2(){if(!document.body.classList.contains("oi"))return;word()}
-  function open(){if(RM){var k=CATS2[0];O.querySelector(".l3").innerHTML=letters("in "+k[0]+".");fit();return}word()}
+  function open(){/* v318: the last line stays still */O.querySelector(".l3").innerHTML=letters("define their craft.");fit()}
   function leave(){if(!document.body.classList.contains("oi"))return;O.classList.add("out");var b=document.body.classList;if(!b.contains("hgo"))b.add("hgo");setTimeout(function(){b.remove("oi");O.classList.remove("out");clear()},900)}
   function signedIn(){return !!(window.MEMBER&&MEMBER.get&&MEMBER.get())}
   setTimeout(function(){if(signedIn()||/frame=|film=/.test(location.hash))return;var b=document.body.classList;b.add("oi");if(!b.contains("hgo"))b.add("hgo");fit();open()},60);
@@ -10668,6 +10670,23 @@ requestAnimationFrame(frame);
   addEventListener("wheel",function(e){if(document.body.classList.contains("oi")&&e.deltaY>18&&!(e.target.closest&&e.target.closest("#dock,#sugg")))leave()},{passive:true});
   document.addEventListener("click",function(e){if(!document.body.classList.contains("oi"))return;var b=e.target.closest&&e.target.closest('#hlinks [data-a="canvas"]');if(b)leave()},true);
   new MutationObserver(function(){var b=document.body.classList;if(b.contains("oi")&&(b.contains("cgs")||b.contains("clu")||b.contains("cx")||b.contains("rk")||b.contains("full")||b.contains("qvp"))){b.remove("oi");clear()}}).observe(document.body,{attributes:true,attributeFilter:["class"]});
+  /* v318: a trail of the grid's pictures (after madewithgsap's effect 062, inertia trail burst): moving the pointer far enough drops a
+     picture from the grid under it, at random; it springs in with a wobble, skids on in the direction it was thrown, and shrinks away */
+  (function(){if(RM)return;var L=document.createElement("div");L.className="tr";L.setAttribute("aria-hidden","true");O.insertBefore(L,O.firstChild);
+    var cs=document.createElement("style");cs.textContent='#oi .tr{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}#oi .hd{z-index:1}#oi .tr img{position:absolute;left:0;top:0;object-fit:cover;border-radius:4px;will-change:transform;transform-origin:50% 50%;box-shadow:0 10px 30px rgba(0,0,0,.12)}';document.head.appendChild(cs);
+    var POOL=null;function pool(){if(POOL&&POOL.length)return POOL;var a=[].map.call(document.querySelectorAll("#hgr a img"),function(i){return i.currentSrc||i.src}).filter(Boolean);if(a.length<6)a=CASES.map(pic).filter(Boolean);POOL=a;return a}
+    var lx=null,ly=null,lt=0,px=0,py=0,pt=0,acc=0,LIVE=0;
+    O.addEventListener("pointermove",function(e){if(e.pointerType=="touch")return;if(e.target.closest&&e.target.closest("#dock,#hlinks,#sugg"))return;var now=performance.now();
+      if(lx==null){lx=px=e.clientX;ly=py=e.clientY;lt=pt=now;return}acc+=Math.hypot(e.clientX-px,e.clientY-py);var vx=(e.clientX-px)/Math.max(8,now-pt),vy=(e.clientY-py)/Math.max(8,now-pt);px=e.clientX;py=e.clientY;pt=now;
+      var gap=Math.max(70,innerWidth*.06);if(acc<gap||LIVE>16)return;acc=0;spawn(e.clientX,e.clientY,vx,vy)});
+    function spawn(x,y,vx,vy){var a=pool(),src=a[Math.floor(Math.random()*a.length)];if(!src)return;var k=Math.max(.7,Math.min(1.3,innerWidth/1440)),w=Math.round((150+Math.random()*70)*k),h=Math.round(w*(.62+Math.random()*.5));
+      var im=document.createElement("img");im.alt="";im.decoding="async";im.src=src;im.style.width=w+"px";im.style.height=h+"px";L.appendChild(im);LIVE++;
+      var r0=(Math.random()*2-1)*14,th=170,dx=Math.max(-240,Math.min(240,vx*th)),dy=Math.max(-240,Math.min(240,vy*th)),bx=x-w/2,by=y-h/2;
+      var T=function(tx,ty,r,sc){return "translate("+(bx+tx).toFixed(1)+"px,"+(by+ty).toFixed(1)+"px) rotate("+r.toFixed(2)+"deg) scale("+sc+")"};
+      var an=im.animate([{transform:T(0,0,r0,0),offset:0},{transform:T(0,0,-r0*.6,1.12),offset:.16,easing:"cubic-bezier(.34,1.56,.64,1)"},{transform:T(dx*.12,dy*.12,r0*.35,.95),offset:.27},{transform:T(dx*.3,dy*.3,-r0*.15,1),offset:.36,easing:"cubic-bezier(.16,1,.3,1)"},
+        {transform:T(dx,dy,r0*.1,1),offset:.72,easing:"cubic-bezier(.55,0,.75,0)"},{transform:T(dx*1.06,dy*1.06,r0*.1,0),offset:1}],{duration:1700,fill:"forwards"});
+      an.onfinish=function(){im.remove();LIVE--}}
+  })();
   window.INTRO={leave:leave,show:function(){document.body.classList.add("oi");fit();clear();open()}};
 })();
 </script>
@@ -10964,7 +10983,7 @@ requestAnimationFrame(frame);
     if(now.rk&&!prev.rk)run("rk",90);
     if(now.cx&&!prev.cx)run("cx",400);
     if(now.qvp&&!prev.qvp)run("qv",30);
-    if(prev.oi&&!now.oi&&b.contains("hgo"))run("home",60);
+    /* v320: leaving the welcome, the grid arrives once, with the welcome sliding away; it does not load again */
     prev=now}).observe(document.body,{attributes:true,attributeFilter:["class"]});
   /* the quick view's case changes: its contents load again */
   (function watchQV(){var Q=document.getElementById("qvp"),B=Q&&Q.querySelector(".qbd");if(!B){setTimeout(watchQV,500);return}
