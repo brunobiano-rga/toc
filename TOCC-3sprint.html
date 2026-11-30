@@ -11117,5 +11117,13 @@ requestAnimationFrame(frame);
   'html body #qvp#qvp#qvp#qvp#qvp#qvp .omid .oaw,html body #qvp#qvp#qvp#qvp#qvp#qvp .oaw,html body #qvp#qvp#qvp#qvp#qvp#qvp .oaw span{font-size:32px!important;line-height:1.1!important;letter-spacing:-.015em}';
   document.head.appendChild(st)})();
 </script>
+<script>
+/* v321: the empty bar no longer offers the Humour (theme) and Hopeful (tone) paths; typing them still searches as before */
+(function(){var st=document.createElement("style");st.textContent='html body #sugg button[data-hum]{display:none!important}';document.head.appendChild(st);
+  (function bind(){var sg=document.getElementById("sugg");if(!sg){setTimeout(bind,300);return}
+    function drop(){[].forEach.call(sg.querySelectorAll("button[data-hum]"),function(b){b.remove()})}
+    new MutationObserver(drop).observe(sg,{childList:true});drop()})();
+})();
+</script>
 </body>
 </html>
