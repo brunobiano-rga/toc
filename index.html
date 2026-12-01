@@ -1,0 +1,995 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Canvas Simulator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work: a team tool for testing rules, calm and exact
+   IDEA a design review bench: the product screen on the left, the reasoning beside it
+   PICTURE the live product screen (network, grid, discovery, list) drawn at full size
+   COLOUR warm paper ground, near-black ink, Figma pink for groups, red for clashes
+   TYPE Hanken Grotesk for chrome, Helvetica stack inside the product screen
+   LAYOUT laptop: screen 2/3, notes 1/3; phone: presets, screen, notes stacked */
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#151514);--ink:light-dark(#171716,#ecebe7);--mute:light-dark(#6b6a66,#a3a29d);--line:light-dark(#dedbd4,#34332f);--card:light-dark(#fff,#1e1e1c);--pink:#ffd9d9;--red:#d93a3a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;margin:0;overflow-x:clip}
+button{font:inherit;color:inherit}
+.top{padding:22px max(3vw,16px,env(safe-area-inset-left,0px)) 14px;padding-right:max(3vw,16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:auto 1fr;gap:10px 32px;align-items:start}
+.top h1{font-size:30px;line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:600}
+.top .lede{margin:6px 0 0;color:var(--mute);max-width:34ch;font-size:14px}
+.psel{min-width:0}.ptabs{display:flex;gap:4px;margin-bottom:10px}.ptabs button{border:0;background:transparent;padding:4px 0;margin-right:16px;cursor:pointer;font-weight:600;font-size:14px;color:var(--mute);border-bottom:2px solid transparent}.ptabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
+.presets h4 small{font-weight:400}.pnote{font-size:12px;color:var(--mute);align-self:center}
+.presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 18px}
+.presets div{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;align-content:flex-start}
+.presets h4{width:100%;margin:0;font-size:12px;font-weight:600;color:var(--mute)}
+.presets button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer}
+.presets button:hover{border-color:var(--ink)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:18px;padding:0 max(3vw,16px,env(safe-area-inset-right,0px)) 32px max(3vw,16px,env(safe-area-inset-left,0px))}
+@media(max-width:1060px){.wrap{grid-template-columns:minmax(0,1fr)}.top{grid-template-columns:1fr}}
+.crumb{font-size:12px;color:var(--mute);margin:0}
+/* product screen: matched to the Figma sketches */
+.screen{position:relative;height:clamp(460px,calc(100svh - 250px),780px);border-radius:6px;overflow:hidden;background:#f2f2f2;color:#1d1d1d;font:14px/1.35 "DM Sans","Helvetica Neue",Arial,sans-serif;container-type:inline-size;box-shadow:0 0 0 1px var(--line)}
+.screen button{color:#1d1d1d;font-family:inherit}
+.bar{position:absolute;left:20px;right:20px;top:16px;display:flex;justify-content:space-between;align-items:center;z-index:7;pointer-events:none}
+.logo-mark{width:38px;height:28px;background:#000;display:grid;gap:3px;padding:5px 6px;align-content:center}.logo-mark i{display:block;height:3px;background:#fff}.logo-mark i:nth-child(1){width:55%}.logo-mark i:nth-child(2){width:100%}.logo-mark i:nth-child(3){width:70%}
+.tabs{display:flex;gap:4px}.seg{background:#8a8a8a;border-radius:3px;padding:7px 14px;font-size:12px;display:flex;gap:14px;color:#e6e6e6}.seg b{color:#fff;font-weight:500}
+.menu{width:28px;background:#8a8a8a;border-radius:3px;display:grid;align-content:center;justify-items:center;gap:4px}.menu i{width:12px;height:1px;background:#fff}
+.acct{display:flex;gap:4px;font-size:12px}.su{background:#8a8a8a;color:#fff;padding:7px 10px;border-radius:2px}.ca{background:#fff;border:1px solid #1d1d1d;padding:6px 14px;border-radius:2px}
+@container (max-width:720px){.acct .ca{display:none}}
+.backbtn{position:absolute;left:20px;top:80px;z-index:7;width:42px;height:28px;border-radius:14px;border:0;background:#d6d6d6;cursor:pointer;display:grid;place-items:center}
+.headline{position:absolute;left:84px;top:70px;max-width:min(42%,440px);z-index:4;pointer-events:none;transition:opacity .3s}
+.headline .kick{font-size:11.5px;color:#5b5b5b}
+.headline h2{font-size:clamp(28px,3.6vw,44px);line-height:1.06;letter-spacing:-.02em;margin:4px 0 8px;font-weight:400}
+.headline p{margin:0 0 4px;color:#4d4d4d;font-size:13.5px;line-height:1.4}
+.headline .also{pointer-events:auto}.headline .also button{border:0;background:#fff;border-radius:999px;padding:2px 9px;cursor:pointer;font-size:12.5px}
+.sbar{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:min(440px,86%);background:rgba(80,80,80,.92);border-radius:24px;display:flex;align-items:center;gap:8px;padding:6px 10px 6px 14px;z-index:7;box-shadow:0 6px 24px rgba(0,0,0,.12)}
+.sbar .mag,.sbar .mic{display:grid;place-items:center}.sbar .mic{padding:0 4px}
+.sbar .chip{background:#6c6c6c;color:#e9e9e9;border-radius:16px;padding:7px 11px;font-size:12px;white-space:nowrap}.sbar .chip i{font-style:normal;opacity:.7;margin-left:4px}
+.sbar input{flex:1;background:transparent;border:0;color:#fff;font:inherit;font-size:13px;outline:none;padding:4px;min-width:0}
+.sbar .brief{background:#8a8a8a;color:#fff;border-radius:12px;padding:4px 10px;font-size:11.5px;white-space:nowrap}
+/* network */
+.net{position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:none}
+.world{position:absolute;left:0;top:0;transform-origin:0 0}
+.edges{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible}
+.edges path{fill:none;stroke:#bdbdbd;stroke-width:1}.edges path.dim{opacity:.25}
+.n{position:absolute;border:0;border-radius:999px;background:#bdbdbd;font-size:12px;line-height:1.2;padding:8px 14px;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis;cursor:pointer;text-align:left;transition:opacity .3s,box-shadow .2s}
+.n:hover{box-shadow:0 0 0 1.5px #1d1d1d}
+.n small{display:block;font-size:10.5px;color:#5b5b5b;overflow:hidden;text-overflow:ellipsis}
+.n.ent{background:#c8c8c8}
+.n.hd{background:#ffd5d5;border-radius:0;font-size:17px;font-weight:500;padding:8px 14px;color:#b24f4f}.n.hd small{display:inline;font-size:12px;font-weight:400;color:#c27a7a;margin-left:3px}
+.n.x{background:#ffd5d5;border-radius:0;box-shadow:inset 0 0 0 1px #3a2a2a;white-space:normal;width:178px;text-align:center;font-weight:500;font-size:14px;padding:9px 10px;color:#4a2a2a}.n.x small{font-weight:400;margin-bottom:4px;color:#6b4a4a}
+.n.cen{background:#fff;border-radius:10px;padding:7px 7px 9px;width:124px;white-space:normal;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;font-size:11px;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.n.cen .smp{position:absolute;top:10px;left:10px}
+.n.aw{background:#bdbdbd}.n.aw i{font-style:normal;margin-left:8px;color:#5b5b5b}.n.aw.open{background:#a9a9a9}
+.n.more{background:transparent;box-shadow:inset 0 0 0 1px #8a8a8a;color:#3d3d3d}
+.n.sel,.n.hd.sel{box-shadow:0 0 0 2px #1d1d1d}
+.n.dim{opacity:.25}
+.n.added{box-shadow:0 0 0 2px #1d1d1d}
+.n.smpn{box-shadow:inset 0 0 0 1px #8a8a8a;background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(255,255,255,.35) 6px 8px)}
+.n.new{animation:pop .45s ease both}
+@keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1}}
+.world.leaving .n:not(.keep){opacity:0!important;transition:opacity .28s}
+.world.leaving .edges{opacity:0;transition:opacity .2s}
+.world.leaving .n.keep{transform:scale(1.25);transition:transform .38s cubic-bezier(.3,.7,.2,1);box-shadow:0 0 0 2px #1d1d1d}
+.fadeout{opacity:0!important;transition:opacity .25s}
+.smp{display:inline-block;background:#fff6b8;color:#5a4a00;font-size:9.5px;font-weight:600;padding:1px 5px;border-radius:2px;letter-spacing:.02em}
+.tile{display:inline-grid;place-items:center;color:#fff;font-weight:700;border-radius:4px;width:44px;height:44px;font-size:13px;flex:none;position:relative;overflow:hidden}
+.tile .smp{position:absolute;left:6px;top:6px}
+.tile.big{width:110px;height:74px;font-size:20px;border-radius:6px}
+.tile.logo{background:#000;font-size:19px;letter-spacing:-.02em}
+.tile.face{background:#a3a3a3;border-radius:50%;width:64px;height:64px}
+.tile.big.face{width:74px;height:74px}
+.tile.sm{width:42px;height:30px;font-size:9px;position:absolute;left:50%;top:50%;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tile.sm.face{width:30px;height:30px}
+.tile.wide{width:100%;height:auto;aspect-ratio:3/2;font-size:28px;border-radius:2px}
+.focus{position:absolute;right:20px;top:150px;max-height:calc(100% - 330px);width:262px;background:#d9d9d9;border-radius:6px;padding:16px 16px 18px;z-index:6;overflow:auto;transition:opacity .3s}
+.ftitle{display:flex;align-items:center;gap:9px;font-size:21px;margin-bottom:12px}.ftitle button{margin-left:auto;border:0;background:#c6c6c6;width:28px;height:28px;border-radius:14px;cursor:pointer}
+.spin{font-size:15px;color:#555}
+.fbody p{margin:0 0 9px;font-size:12.5px;color:#3a3a3a}
+.fbody .big{font-size:42px;line-height:1;margin:4px 0 2px;letter-spacing:-.02em;color:#1d1d1d}
+.fbody .big2{font-size:19px;line-height:1.15;margin:0 0 6px;color:#1d1d1d}
+.fbody .fnote{font-size:11px;color:#6b6b6b}
+.flist{list-style:none;padding:0;margin:0 0 10px}.flist li{padding:6px 0;border-top:1px solid #c4c4c4;font-size:12.5px}.flist small{display:block;color:#5b5b5b;font-size:11px}
+.flink{border:0;background:#1d1d1d;color:#fff!important;border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer}
+.focus-open{position:absolute;right:20px;top:150px;z-index:6;border:0;background:#d9d9d9;border-radius:6px;padding:8px 12px;cursor:pointer}
+.fullcase{position:absolute;right:20px;bottom:18px;z-index:6;display:flex;align-items:stretch;border:0;background:#000;border-radius:0;padding:0;cursor:pointer;width:262px;height:96px;transition:opacity .3s}.fullcase .tile{width:130px;height:96px;border-radius:0}.fullcase span:last-child{flex:1;display:grid;place-items:center;color:#fff;text-decoration:underline;font-size:13px}
+.fit{position:absolute;left:20px;bottom:22px;z-index:6;border:0;background:#d6d6d6;border-radius:14px;padding:6px 12px;font-size:12px;cursor:pointer}
+@container (max-width:720px){.focus{left:12px;right:12px;top:auto;bottom:72px;width:auto;max-height:34%}.headline{left:16px;top:112px;max-width:calc(100% - 32px)}.backbtn{top:64px;left:16px}.fullcase{display:none}.fit{display:none}.focus-open{top:auto;bottom:72px}}
+/* pages */
+.page{position:absolute;inset:0;overflow:auto;padding:70px 64px 96px 84px}
+.page .headline{position:static;max-width:640px;margin-bottom:26px;pointer-events:auto}
+@container (max-width:720px){.page{padding:112px 16px 96px}}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:28px 22px}
+.wcard,.pcard{border:0;background:transparent;text-align:left;padding:0;cursor:pointer;display:flex;flex-direction:column;gap:3px}
+.wcard b,.pcard b{font-size:13px;font-weight:600;margin-top:6px}.wcard small,.pcard small{font-size:11.5px;color:#5b5b5b}
+.wcard .pills{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}.wcard .pill{background:#e1e1e1;border-radius:999px;padding:3px 9px;font-size:11px}
+.wcard:hover .tile,.pcard:hover .tile{outline:2px solid #1d1d1d}
+.fchips{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);display:flex;gap:6px;max-width:calc(100% - 32px);overflow-x:auto;z-index:7;padding:2px;scrollbar-width:none}.fchips button{flex:none;border:0;background:rgba(255,255,255,.92);box-shadow:0 0 0 1px #d0d0d0,0 4px 14px rgba(0,0,0,.06);border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer;white-space:nowrap}.fchips button small{color:#7a7a7a}.fchips button.on{background:#1d1d1d;color:#fff!important;box-shadow:none}.fchips button i{font-style:normal;opacity:.7}
+.page{padding-bottom:140px!important}
+.more{text-align:center;margin:26px 0 10px}.more p{color:#5b5b5b;font-size:12px;margin:0 0 8px}.more button{border:1px solid #1d1d1d;background:transparent;border-radius:999px;padding:7px 16px;cursor:pointer}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 14px}
+.pcard{align-items:flex-start}
+.list .row{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;border:0;border-top:1px solid #1d1d1d;background:transparent;padding:12px 0;text-align:left;cursor:pointer}
+.list .row:hover{background:#e8e8e8}
+.rank{font-size:54px;line-height:.9;letter-spacing:-.04em;font-weight:300}.rank.sm{font-size:12px;color:#5b5b5b;letter-spacing:0;font-weight:400}
+.rname b{display:block;font-size:26px;font-weight:400;letter-spacing:-.02em;line-height:1.1}.rname small{color:#5b5b5b;font-size:12px}
+.rtiles{display:flex;gap:4px}.rtiles .tile.sm{position:static;transform:none;width:76px;height:52px}
+@container (max-width:720px){.list .row{grid-template-columns:52px minmax(0,1fr)}.rank{font-size:32px}.rtiles{display:none}.rname b{font-size:19px}}
+.casep .hero{height:240px;border-radius:2px;max-width:760px;position:relative}.casep .hero .smp{position:absolute;left:10px;top:10px}
+.cbody{max-width:620px;margin-top:18px}.cbody h4{margin:16px 0 4px;font-size:11.5px;color:#5b5b5b;font-weight:500}.cbody p{margin:0;font-size:14px}.cbody .lede{font-size:20px;line-height:1.3}
+.lnk{border:0;background:transparent;padding:0;text-decoration:underline;cursor:pointer;font-size:14px}
+.cta{margin-top:20px;border:0;background:#1d1d1d;color:#fff!important;border-radius:999px;padding:9px 16px;cursor:pointer}
+/* discovery */
+.disc{position:absolute;inset:0;background:#fff}
+.dot{position:absolute;width:9px;height:6px;opacity:.9}
+.cluster{position:absolute;transform:translate(-50%,-50%);width:210px;height:160px;border:0;background:transparent;cursor:pointer}
+.clabel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(110,110,110,.55);color:#fff;border-radius:999px;padding:14px 22px;white-space:nowrap;font-size:13px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.clabel small{opacity:.85}
+.cluster:hover .clabel{background:rgba(20,20,20,.75)}
+/* landing */
+.land{position:absolute;inset:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));grid-auto-rows:max-content;align-content:start;overflow:hidden;gap:30px 34px;padding:70px 30px;background:#fff}
+.land .cover{width:100%;height:auto;aspect-ratio:1;border-radius:0}
+.landbox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,90%);background:rgba(242,242,242,.94);padding:28px;border-radius:8px;text-align:center;backdrop-filter:blur(8px)}
+.landbox h2{font-weight:400;font-size:36px;margin:0 0 6px;letter-spacing:-.02em}.landbox p{margin:0 0 14px;color:#4d4d4d}
+.sbar.mid{position:relative;left:auto;bottom:auto;transform:none;width:100%;margin:0 0 12px}
+.tries{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.tries button{border:0;background:#fff;border-radius:999px;padding:5px 11px;cursor:pointer;font-size:13px}
+.croww{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 6px}
+.cmp{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12.5px}.cmp>span{color:var(--mute);margin-right:4px}
+.cmp button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 10px;cursor:pointer;font-size:12.5px}.cmp button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* notes */
+.notes{background:var(--card);border-radius:14px;box-shadow:0 0 0 1px var(--line);display:flex;flex-direction:column;height:clamp(460px,calc(100svh - 250px),780px);margin-top:24px}
+@media(max-width:1060px){.notes{height:auto;min-height:0}}
+#ntabs{display:flex;border-bottom:1px solid var(--line);padding:0 8px}
+#ntabs button{border:0;background:transparent;padding:12px 10px;cursor:pointer;font-weight:500;color:var(--mute);border-bottom:2px solid transparent}
+#ntabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
+.badge{background:var(--red);color:#fff;border-radius:9px;padding:0 6px;font-size:11px}
+#nbody{padding:14px 16px 20px;overflow:auto;font-size:13.5px}
+#nbody h3{font-size:14px;margin:18px 0 8px}#nbody h3:first-child{margin-top:0}
+.why p,.find{margin:0 0 10px}
+.tag{display:inline-block;font-size:11px;font-weight:600;border-radius:3px;padding:1px 6px;margin-right:7px;background:light-dark(#e6e3dc,#3a3934);vertical-align:1px}
+.t-clash{background:var(--red);color:#fff}.t-gap{background:var(--pink);color:#4a1f1f}.t-assumption{background:#fff0a3;color:#4a3d00}.t-check{background:#d6f0dc;color:#14532d}.t-thread{background:#dce6ff;color:#1e3a8a}.t-consistency{background:#d6f0dc;color:#14532d}.t-fresh{background:#111;color:#fff}.t-jump{background:#6b6a66;color:#fff}
+:root[data-theme=dark] .t-fresh{background:#ecebe7;color:#111}
+.small{color:var(--mute);font-size:12.5px;margin:0 0 10px}
+.path{padding-left:20px;margin:0}.path li{margin:0 0 7px}.path li.sub{list-style:none;margin-left:14px;font-size:12.5px}
+.rt{width:100%;border-collapse:collapse}.rt td{padding:5px 0;border-top:1px solid var(--line);vertical-align:middle}.rt td:last-child{text-align:right}
+.rt select,.rt input[type=number]{font:inherit;font-size:13px;padding:3px 4px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);max-width:200px}.rt input[type=number]{width:62px}
+.moves{width:100%;border-collapse:collapse;margin-top:10px;font-size:12.5px}.moves td{padding:5px 6px 5px 0;border-top:1px solid var(--line);vertical-align:top}.moves tr.on{background:light-dark(#fff6c2,#3b3618)}
+.reset{border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 12px;cursor:pointer}
+details summary{cursor:pointer;color:var(--mute);margin:6px 0 10px}
+.find{opacity:.7}.find.on{opacity:1}
+.foot{padding:0 max(3vw,16px) 28px;color:var(--mute);font-size:12.5px;max-width:900px}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<div class="top">
+  <div><h1>Canvas simulator</h1><p class="lede">Type or pick a search. The rules choose the view. Tap through and read why on the right.</p></div>
+  <div class="psel"><nav class="ptabs" id="ptabs"></nav><div class="presets" id="presets"></div></div>
+</div>
+<div class="wrap">
+  <section><div class="croww"><p class="crumb" id="crumb"></p><div class="cmp" id="cmp"></div></div><div id="screen" class="screen"></div></section>
+  <aside class="notes"><nav id="ntabs"></nav><div id="nbody"></div></aside>
+</div>
+<p class="foot">Real content: 591 winners from ADC Annual Awards 2026, The One Show 2025 and 2026, ADC Europe 2025 and One Asia 2025, taken from the TOCC prototype. Methods, tones and themes are that prototype's AI reading of 102 cases. Inside the screen, the product speaks; everything about the design sits on the right.</p>
+<script>
+// Cases: 591 real award records from the TOCC prototype (RGADigital/tocc-annual-concept, prototype-data.js), loaded from archive.json.
+// Shows: ADC Annual Awards 2026, The One Show 2025 and 2026, ADC Europe 2025, One Asia 2025.
+// Method, tone and theme tags come from that prototype's AI reading (102 cases). They are not entry data.
+const LEVELS=[['B','Best of Show'],['D','Best of Discipline'],['P','Special award'],['G','Gold'],['S','Silver'],['Z','Bronze'],['M','Merit']];
+const PTS={B:0,D:90,P:0,G:45,S:21,Z:9,M:3};
+const DISC={BOS:'Best of Show','-':'Discipline not listed'};
+const SHOWS={OS:'The One Show',ADC:'ADC Annual Awards',ADCE:'ADC Europe',OA:'One Asia'};
+const METHODS={};const FEELINGS=[];const THEMES=[];const TECHS=['Stop motion','Augmented reality','Pixel art','AI'];
+const IND={};const CASES={};let RAW=[];
+{
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LV=Object.fromEntries(LEVELS);
+const LORDER=LEVELS.map(l=>l[0]);
+const pl=(n,w,p)=>n===1?w:(p||w+'s');
+const listAnd=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const an=w=>/^[aeiou]/i.test(w)?'an':'a';
+const fmt=n=>n.toLocaleString('en-US');
+function est(n,noAbout){if(R.scale!=='archive')return fmt(n);let v=n*R.archive/ALLW.length;const p=Math.pow(10,Math.max(0,Math.floor(Math.log10(Math.max(v,1)))-1));v=Math.max(1,Math.round(v/p)*p);return (noAbout?'':'about ')+fmt(v)}
+const ART={};
+function art(id){if(ART[id])return ART[id];const c=CASES[id];let h=7;for(const ch of id)h=(h*31+ch.charCodeAt(0))>>>0;let sd=(h%2147483646)+1;const r=()=>(sd=sd*16807%2147483647)/2147483647;
+  const L='rgba(255,255,255,.82)',D='rgba(0,0,0,.38)';let g='';const kind=id==='spreadbeats'?0:h%5;
+  if(kind===0){const z=10;for(let y=0;y<120;y+=z)for(let x=0;x<160;x+=z){const v=r();if(v<.36)g+=`<rect x="${x}" y="${y}" width="${z}" height="${z}" fill="${v<.12?L:v<.24?D:'rgba(255,255,255,.22)'}"/>`}}
+  else if(kind===1){for(let i=6;i>0;i--)g+=`<circle cx="${(50+r()*60).toFixed(0)}" cy="${(40+r()*40).toFixed(0)}" r="${i*14}" fill="none" stroke="${i%2?L:D}" stroke-width="${(3+r()*6).toFixed(1)}" opacity=".7"/>`}
+  else if(kind===2){for(let i=0;i<9;i++)g+=`<rect x="${-40+i*26}" y="-40" width="${(8+r()*14).toFixed(0)}" height="220" fill="${i%3?D:L}" opacity=".5" transform="rotate(${(20+r()*10).toFixed(0)} 80 60)"/>`}
+  else if(kind===3){g+=`<rect y="${(72+r()*20).toFixed(0)}" width="160" height="60" fill="${D}"/><circle cx="${(40+r()*80).toFixed(0)}" cy="52" r="${(22+r()*18).toFixed(0)}" fill="${L}"/>`}
+  else{for(let y=6;y<120;y+=12)for(let x=6;x<160;x+=12){const rr=1+4*Math.abs(Math.sin(x*.03+y*.05+h));g+=`<circle cx="${x}" cy="${y}" r="${rr.toFixed(1)}" fill="${L}" opacity=".55"/>`}}
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice"><rect width="160" height="120" fill="${c.col}"/><rect width="160" height="120" fill="${D}" opacity=".25" transform="translate(0 60)"/>${g}</svg>`;
+  return ART[id]=`url('data:image/svg+xml,${encodeURIComponent(svg)}')`}
+const bg=w=>`background:#c4c4c4`;
+function isSample(t,k){if(t==='case')return!!CASES[k].s;if(t==='agency')return AG[k].works.every(w=>CASES[w].s);if(t==='person')return PE[k].works.every(w=>CASES[w].s);if(t==='brand')return BR[k].works.every(w=>CASES[w].s);return false}
+const SMP='<span class="smp">Sample</span>';
+
+/* ---------- rules ---------- */
+const DEF={first:{case:'network',agency:'network',brand:'network',person:'network',feeling:'discovery',theme:'discovery',method:'discovery',technique:'discovery',discipline:'grid',level:'grid',show:'grid',ranking:'list',brief:'discovery',combo:'grid'},
+ scale:'sample',chips:true,archive:20000,page:24,nWork:4,nPeople:3,nAg:4,nAward:5,peopleRank:'archive',drill:'B',skipShow:false,oneBranch:true,extra:true,collapseOne:false,brandAg:true,personAg:true,samples:false,techGroups:'figma',caseTap:'case',nodeLimit:24,brandPeople:'all'};
+let R=JSON.parse(JSON.stringify(DEF));
+
+/* ---------- data prep ---------- */
+let AG={},BR={},PE={},ALLW=[];const IDX=[];
+const slug=x=>x.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function buildAll(){
+  for(const k of Object.keys(CASES))delete CASES[k];
+  AG={};BR={};PE={};IDX.length=0;FEELINGS.length=0;THEMES.length=0;
+  RAW.forEach(r=>{
+    const id=r.s;const c={id,t:r.t,b:r.b,y:r.y,sh:r.sh,show:SHOWS[r.sh]+' '+r.y,ag:r.ag,agr:r.ag.map((a,i)=>i<r.nl?'Agency':'Partner'),one:r.one,sum:r.sum,why:r.why,ind:r.ind?[r.ind]:[],tq:r.tq||[],f:r.f||[],th:r.th||[],m:(r.m||[]).map(n=>{const k=slug(n);METHODS[k]=METHODS[k]||{n,a:[],d:''};return k})};
+    c.f.forEach(f=>FEELINGS.includes(f)||FEELINGS.push(f));c.th.forEach(f=>THEMES.includes(f)||THEMES.push(f));
+    c.awards=r.aw.map(a=>{if(!DISC[a[1]])DISC[a[1]]=a[1];return{L:a[0],D:a[1],C:a[2],p:a[3]==null?PTS[a[0]]:a[3],w:id}});
+    c.people=r.pp.map((p,i)=>({n:p[0],r:p[1],client:!!p[2],i}));
+    c.pts=c.awards.reduce((a,x)=>a+x.p,0);
+    const a0=c.awards.slice().sort((x,y)=>LORDER.indexOf(x.L)-LORDER.indexOf(y.L))[0];c.top=a0.L==='D'||a0.L==='P'||a0.L==='B'?a0.C:LV[a0.L];
+    if(c.ind[0])(IND[slug(c.ind[0])]=IND[slug(c.ind[0])]||[]).push(id);
+    CASES[id]=c;
+    c.ag.forEach((a,i)=>{(AG[a]=AG[a]||{name:a,works:[],lead:[]}).works.push(id);if(i<r.nl)AG[a].lead.push(id)});
+    (BR[c.b]=BR[c.b]||{name:c.b,works:[]}).works.push(id);
+    c.people.forEach(p=>{(PE[p.n]=PE[p.n]||{name:p.n,works:[],roles:{}}).works.push(id);PE[p.n].roles[id]=p.r;if(p.client)PE[p.n].client=true});
+  });
+  ALLW=Object.keys(CASES);
+  for(const c of Object.values(CASES))IDX.push({type:'case',key:c.id,name:c.t});
+  for(const a of Object.keys(AG)){if(IDX.some(x=>x.name===a))continue;IDX.push({type:'agency',key:a,name:a})}
+  for(const b of Object.keys(BR))IDX.push({type:'brand',key:b,name:b});
+  for(const p of Object.keys(PE))IDX.push({type:'person',key:p,name:p,al:[p.normalize('NFD').replace(/[\u0300-\u036f]/g,'')]});
+  for(const [k,m] of Object.entries(METHODS))IDX.push({type:'method',key:k,name:m.n,al:m.a});
+  FEELINGS.forEach(f=>IDX.push({type:'feeling',key:f,name:f}));
+  THEMES.forEach(f=>IDX.push({type:'theme',key:f,name:f}));
+  TECHS.forEach(t=>IDX.push({type:'technique',key:t,name:t,al:t==='Stop motion'?['stopmotion','stop-motion']:[]}));
+  for(const [k,v] of Object.entries(DISC))if(k!=='BOS'&&k!=='-')IDX.push({type:'discipline',key:k,name:v});
+  LEVELS.forEach(([k,v])=>IDX.push({type:'level',key:k,name:v}));
+  const sy=[...new Set(ALLW.map(w=>CASES[w].sh+'|'+CASES[w].y))];
+  Object.entries(SHOWS).forEach(([k,v])=>IDX.push({type:'show',key:k,name:v,al:k==='ADC'?['adc']:k==='OS'?['one show']:[]}));
+  sy.forEach(x=>{const [k,y]=x.split('|');IDX.push({type:'show',key:x,name:SHOWS[k]+' '+y,al:[(k==='ADC'?'ADC ':k==='OS'?'One Show ':'')+y].filter(a=>a.length>5)})});
+}
+const showsOf=ws=>{const m={};ws.forEach(w=>{const k=CASES[w].sh+'|'+CASES[w].y;m[k]=(m[k]||0)+1});return Object.keys(m).sort((a,b)=>m[b]-m[a]).map(k=>{const [s,y]=k.split('|');return SHOWS[s]+' '+y})};
+const showsText=ws=>{const s=showsOf(ws);return s.length<=2?listAnd(s):`${s.length} shows`};
+const nAw=id=>CASES[id].awards.length;
+const personAwards=n=>PE[n].works.reduce((a,w)=>a+nAw(w),0);
+function sen(r){r=r.toLowerCase();
+  if(/chief|president|founder|global ceo/.test(r))return 10;
+  if(/global creative partner/.test(r))return 9;
+  if(/executive creative director/.test(r))return 8;
+  if(/global creative director|board creative director|head of/.test(r))return 7;
+  if(/associate creative director/.test(r))return 5;
+  if(/creative director|design director|strategy director/.test(r))return 6;
+  if(/director/.test(r))return 4;
+  if(/lead|senior|sr\./.test(r))return 3;
+  if(/account|assistant|associate|coordinator|analyst/.test(r))return 1;
+  return 2;}
+const byWorks=ids=>ids.slice().sort((a,b)=>nAw(b)-nAw(a)||CASES[b].pts-CASES[a].pts);
+try{const s=JSON.parse(localStorage.getItem('vrs-rules6')||'null');if(s&&s.first)R=Object.assign(JSON.parse(JSON.stringify(DEF)),s,{first:Object.assign({},DEF.first,s.first)})}catch(e){}
+
+/* ---------- search ---------- */
+const ENT=['case','agency','brand','person'];
+const TYPEWORD={case:'Work',agency:'Agency',brand:'Brand',person:'Person',feeling:'Feeling',theme:'Theme',method:'Method',technique:'Technique',discipline:'Type of work',level:'Award',show:'Award show',ranking:'Ranking',brief:'Brief',combo:'Two names'};
+const norm=s=>s.toLowerCase().replace(/[.'’]/g,'').replace(/\s+/g,' ').trim();
+
+function resolve(q){
+  const nq=norm(q);if(!nq)return{kind:'none',q};
+  if(/\b(ranking|leaderboard|most awarded|top)\b|best (agencies|agency|countries|work)/.test(nq))return{kind:'ranking',type:'ranking',key:/agenc/.test(nq)?'agencies':/countr/.test(nq)?'countries':'works',name:q,q};
+  const names=x=>[x.name,...(x.al||[])].map(norm);
+  const exact=IDX.filter(x=>names(x).includes(nq));
+  const contains=IDX.filter(x=>!exact.includes(x)&&nq.length>=3&&names(x).some(n=>n.includes(nq)));
+  const inside=IDX.filter(x=>!exact.includes(x)&&ENT.includes(x.type)&&names(x).some(n=>n.length>=3&&new RegExp('(^| )'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'( |$)').test(nq)&&n!==nq));
+  const wc=x=>x.type==='case'?99999:x.type==='agency'?AG[x.key].works.length:x.type==='brand'?BR[x.key].works.length:x.type==='person'?PE[x.key].works.length:0;
+  let prim=exact.filter(x=>norm(x.name)===nq);
+  if(prim.length>1&&prim.every(x=>ENT.includes(x.type))){prim.sort((a,b)=>wc(b)-wc(a));if(wc(prim[0])>wc(prim[1]))prim=[prim[0]]}
+  if(prim.length===1&&exact.length>1)return{kind:'one',...prim[0],q,also:exact.filter(x=>x!==prim[0]).concat(contains).filter(x=>ENT.includes(x.type)).slice(0,3)};
+  if(exact.length===1)return{kind:'one',...exact[0],q,also:contains.filter(x=>ENT.includes(x.type)).slice(0,3)};
+  if(exact.length>1)return{kind:'ambig',q,cands:exact.concat(contains).slice(0,6)};
+  const insideTop=inside.filter(x=>!inside.some(y=>y!==x&&norm(y.name).includes(norm(x.name))));
+  if(insideTop.length>=2)return{kind:'combo',type:'combo',q,parts:insideTop.slice(0,2)};
+  if(contains.length===1)return{kind:'one',...contains[0],q,also:[]};
+  if(contains.length>1)return{kind:'ambig',q,cands:contains.slice(0,6)};
+  return{kind:'none',q};
+}
+function worksFor(res){
+  switch(res.type){
+    case 'case':return[res.key];
+    case 'agency':return byWorks(AG[res.key].works);
+    case 'brand':return byWorks(BR[res.key].works);
+    case 'person':return byWorks(PE[res.key].works);
+    case 'feeling':return byWorks(ALLW.filter(w=>CASES[w].f.includes(res.key)));
+    case 'theme':return byWorks(ALLW.filter(w=>CASES[w].th.includes(res.key)));
+    case 'method':return byWorks(ALLW.filter(w=>CASES[w].m.includes(res.key)));
+    case 'technique':return byWorks(ALLW.filter(w=>CASES[w].tq.includes(res.key)));
+    case 'discipline':return byWorks(ALLW.filter(w=>CASES[w].awards.some(a=>a.D===res.key)));
+    case 'level':return byWorks(ALLW.filter(w=>CASES[w].awards.some(a=>a.L===res.key)));
+    case 'show':return byWorks(ALLW.filter(w=>res.key.includes('|')?CASES[w].sh+'|'+CASES[w].y===res.key:CASES[w].sh===res.key));
+    case 'brief':{const words=norm(res.q).split(' ');let s=new Set();words.forEach(w=>{if(IND[w])IND[w].forEach(x=>CASES[x]&&s.add(x));ALLW.filter(x=>(CASES[x].ind||[]).includes(w)).forEach(x=>s.add(x));FEELINGS.forEach(f=>{if(norm(f)===w)ALLW.filter(x=>CASES[x].f.includes(f)).forEach(x=>s.add(x))})});return byWorks([...s]);}
+    case 'combo':{const sets=res.parts.map(p=>worksFor(p));return sets[0].filter(w=>sets.every(s=>s.includes(w)));}
+  }
+  return[];
+}
+function topDisc(ids){const m={};ids.forEach(w=>CASES[w].awards.forEach(a=>{if(a.D!=='-'&&a.D!=='BOS')m[a.D]=(m[a.D]||0)+1}));const e=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];return e?{d:DISC[e[0]],k:e[0],n:e[1]}:null}
+function groupFor(res,W){
+  if(res.type==='technique'&&R.techGroups==='figma'){
+    const gold=W.filter(w=>CASES[w].awards.some(a=>'BDG'.includes(a.L)));
+    const ags=[...new Set(W.map(w=>CASES[w].ag[0]))];
+    const ppl=[...new Set(W.flatMap(w=>CASES[w].people.filter(p=>!p.client).map(p=>p.n)))];
+    return[{label:'Most awarded',works:gold,kind:'works',n:gold.length},{label:'Agencies that won',works:W,kind:'agencies',items:ags,n:ags.length},{label:'People who made',works:W,kind:'people',items:ppl,n:ppl.length}].filter(g=>g.n);
+  }
+  const g={};const add=(k,w)=>{(g[k]=g[k]||[]).includes(w)||g[k].push(w)};
+  W.forEach(w=>{const c=CASES[w];
+    if(res.type==='feeling'){const o=c.th.slice(0,2);(o.length?o:['Other']).forEach(f=>add(f,w))}
+    else if(res.type==='theme'){const o=c.th.filter(f=>f!==res.key);(o.length?o.slice(0,2):['Just '+res.key.toLowerCase()]).forEach(f=>add(f,w))}
+    else if(res.type==='discipline'){const best=LORDER.find(L=>c.awards.some(a=>a.D===res.key&&a.L===L));add(LV[best],w)}
+    else if(res.type==='level'){const a=c.awards.find(a=>a.L===res.key&&a.D!=='-'&&a.D!=='BOS')||c.awards.find(a=>a.D!=='-'&&a.D!=='BOS');add(a?DISC[a.D]:'Discipline not listed',w)}
+    else if(res.type==='show'){const a=c.awards.find(a=>a.D!=='-'&&a.D!=='BOS');add(a?DISC[a.D]:'Special awards',w)}
+    else{const a=c.awards.find(a=>a.D!=='-'&&a.D!=='BOS');add(a?DISC[a.D]:'Special Pencils',w)}
+  });
+  return Object.entries(g).map(([label,works])=>({label,works,kind:'works',n:works.length})).sort((a,b)=>b.works.length-a.works.length);
+}
+
+/* ---------- state ---------- */
+let stack=[{v:'land',move:'start',label:'Opening state'}];
+const seen={};
+const cur=()=>stack[stack.length-1];
+function go(scr){stack.push(scr);render()}
+function back(){if(stack.length>1){stack.pop();cur().move2='back';render()}}
+
+function entityName(t,k){return t==='case'?CASES[k].t:k}
+function netScreen(type,key,move,label,entry){
+  const k=type+':'+key, nm=entityName(type,key);
+  const why=[];
+  if(seen[k]&&seen[k]!==entry)why.push(['Consistency',`Same view as when ${nm} was reached ${seen[k]}. Every way in ends here.`]);
+  seen[k]=seen[k]||entry;
+  return{v:'net',c:{type,key},open:[],focus:'overview',sel:null,hl:null,cam:null,move,label:label||nm,entry,why,panel:true};
+}
+function openEntity(type,key,from){
+  if(type==='case'&&!['net','net-cta'].includes(from)&&R.caseTap==='case')return go({v:'case',id:key,move:'jump',label:CASES[key].t,why:[['Rule','Tapping a work outside a network opens its case page (rule: "Tapping a work opens").']]});
+  const s=netScreen(type,key,'fresh',null,from==='net'?'by tapping it in a network':from==='net-cta'?'from its case page':from==='grid'?'from a Grid':from==='list'?'from a List':'by search');
+  s.why.unshift(['Rule',`Tapping a ${TYPEWORD[type].toLowerCase()} starts a new network centred on it. The old one is one Back away.`]);
+  go(s);
+}
+
+/* ---------- first view ---------- */
+function runSearch(q,keep){
+  const res=resolve(q);
+  const s=firstScreen(res);s.q=q;s.move='search';s.res=res;
+  if(!keep)stack=[stack[0]];
+  stack.push(s);render();
+  const sr=$('#screen').getBoundingClientRect();if(sr.bottom>innerHeight+2||sr.top<0)$('#screen').scrollIntoView({block:sr.height>innerHeight?'end':'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+function firstScreen(res){
+  const why=[];
+  if(res.kind==='none')return{v:'none',title:res.q,label:`"${res.q}"`,why:[['Gap','Nothing in the archive matches. There is no rule for an empty result yet.']]};
+  if(res.kind==='ambig')return{v:'ambig',cands:res.cands,title:res.q,label:`"${res.q}"`,why:[['Clash',`"${res.q}" matches ${res.cands.length} things of the same weight. No rule says which wins, so the product asks.`]]};
+  const type=res.type, tw=TYPEWORD[type];
+  if(ENT.includes(type)){
+    const v=R.first[type];
+    why.push(['Rule',`"${res.q}" is ${an(tw)} ${tw.toLowerCase()}. Rule: ${an(tw)} ${tw.toLowerCase()} opens ${v==='network'?'the Network':v==='grid'?'a Grid of its work':'its case page'}.`]);
+    if(res.also&&res.also.length)why.push(['Clash',`It also matches ${listAnd(res.also.map(a=>a.name+' ('+TYPEWORD[a.type].toLowerCase()+')'))}. The exact name wins; the others are offered under the title.`]);
+    if(v==='network'){const s=netScreen(type,res.key,'search',null,'by search');s.why=why.concat(s.why);s.also=res.also;return s}
+    if(v==='case'&&type==='case')return{v:'case',id:res.key,label:CASES[res.key].t,why};
+    const W=worksFor(res);return gridWorks(entityName(type,res.key),W,why,tw);
+  }
+  if(type==='ranking'){
+    why.push(['Rule',`"${res.q}" asks for a ranking. Rule: rankings open a ${R.first.ranking==='list'?'List':'Grid'}.`]);
+    if(res.key==='countries')why.push(['Gap','Country ranking needs the lead agency country for every work. Shown by country of the lead agency, which is our assumption.']);
+    if(R.first.ranking==='grid')return gridWorks(res.q,byWorks(ALLW),why,'Ranking');
+    return{v:'list',kind:res.key,title:res.q,label:res.q,why};
+  }
+  let W=worksFor(res);const label=type==='combo'?res.parts.map(p=>p.name).join(' + '):type==='brief'?res.q:res.name;
+  if(type==='combo'){why.push(['Gap','There is no rule for two names in one search. Our proposal: show the work they share.'],['Rule',`Both names are ${listAnd(res.parts.map(p=>TYPEWORD[p.type].toLowerCase()))}s. ${W.length} shared ${pl(W.length,'work')}.`]);
+    if(R.first.combo==='network'){const p=res.parts[0];const s=netScreen(p.type,p.key,'search',null,'by search');s.why=why.concat([['Assumption',`Centred on ${p.name}, the first name typed. ${res.parts[1].name} is not highlighted yet.`]]);return s}}
+  if(type==='brief'){why.push(['Gap','No rule for a brief typed as a sentence, though the research says people search this way.'],['Assumption',`We match words to industries and feelings we tagged ourselves. "${res.q}" found ${W.length} ${pl(W.length,'work')}.`])}
+  if(!W.length)return{v:'none',label,title:label,q:res.q,why:why.concat([['Gap',`${tw} search with no results: "${label}" has no work tagged yet. No rule for an empty result.`]])};
+  let v=R.first[type]||'grid';
+  why.push(['Rule',`"${label}" is ${an(tw)} ${tw.toLowerCase()}. Rule: ${an(tw)} ${tw.toLowerCase()} opens ${v==='discovery'?'Discovery':v==='list'?'a List':'a Grid'}.`]);
+  const groups=groupFor(res,W);
+  if(v==='discovery'&&groups.length<2){why.push(['Rule',`All ${W.length} ${pl(W.length,'work')} fall in one group, so there is nothing to choose between. A Grid instead.`]);v='grid'}
+  if(R.scale==='archive')why.push(['Assumption',`Archive scale is on: counts are estimates for an archive of about ${fmt(R.archive)} works, scaled from the ${ALLW.length} we hold.`]);
+  if(type==='feeling'||type==='method'||type==='theme')why.push(['Assumption',`${tw}s are not archive fields. They come from the prototype's AI reading, which covers 102 of the ${ALLW.length} cases.`]);if(type==='technique')why.push(['Assumption','Techniques are found by searching the case text, credits and categories.']);
+  if(v==='discovery')return{v:'disc',title:label,res,works:W,groups,label,why};
+  if(v==='list')return{v:'list',kind:'works',ids:W,title:label,label,why};
+  return gridWorks(label,W,why,tw);
+}
+function gridWorks(title,W,why,tw,sub){return{v:'grid',kind:'works',title,ids:W,label:title,why,tw,sub}}
+
+/* ---------- network model ---------- */
+function centerInfo(t,k){
+  if(t==='case')return{works:[k]};
+  const src=t==='agency'?AG[k]:t==='brand'?BR[k]:PE[k];return{works:byWorks(src.works)};
+}
+function peopleFor(t,k,works){
+  const m=new Map();
+  works.forEach(w=>CASES[w].people.forEach(p=>{
+    if(t==='person'&&p.n===k)return;
+    if(t==='agency'&&p.client)return;
+    if(t==='brand'&&R.brandPeople==='client'&&!p.client)return;
+    const e=m.get(p.n)||{n:p.n,r:p.r,i:p.i,shared:0};e.shared++;m.set(p.n,e)}));
+  const arr=[...m.values()];
+  const score=p=>R.peopleRank==='archive'?personAwards(p.n):0;
+  arr.sort((a,b)=>(t==='case'?0:b.shared-a.shared)||(R.peopleRank==='credits'?a.i-b.i:(score(b)-score(a))||(sen(b.r)-sen(a.r))||a.i-b.i));
+  return arr;
+}
+function awardsFor(works){return works.flatMap(w=>CASES[w].awards)}
+function agenciesFor(t,k,works){
+  if(t==='case'){const c=CASES[k];return c.ag.map((a,i)=>({n:a,r:c.agr[i]}))}
+  const m=new Map();works.forEach(w=>{const a=CASES[w].ag[0];if(t==='agency'&&a===k)return;const e=m.get(a)||{n:a,r:'',c:0};e.c++;e.r=e.c+' '+pl(e.c,'work');m.set(a,e)});return[...m.values()];
+}
+function extraFor(t,k,works){
+  if(!R.extra)return null;
+  if(t==='case'){const c=CASES[k];if(!c.m.length)return null;const mk=c.m[0];const others=byWorks(ALLW.filter(w=>w!==k&&CASES[w].m.includes(mk)));return{kick:'Method',val:METHODS[mk].n,items:others.map(w=>({type:'case',key:w,label:CASES[w].t})),mk}}
+  if(t==='agency'){const m=new Map();works.forEach(w=>CASES[w].ag.filter(a=>a!==k).forEach(a=>m.set(a,(m.get(a)||0)+1)));const arr=[...m.entries()].sort((a,b)=>b[1]-a[1]);if(!arr.length)return null;return{kick:'Made with',val:`${arr.length} partner ${pl(arr.length,'company','companies')}`,items:arr.map(([a])=>({type:'agency',key:a,label:a}))}}
+  if(t==='brand'){const m={};awardsFor(works).forEach(a=>{m[a.C]=(m[a.C]||0)+1});const e=Object.entries(m).filter(x=>!/^Best of/.test(x[0])).sort((a,b)=>b[1]-a[1])[0];if(!e)return null;const cnt=w=>CASES[w].awards.filter(a=>a.C===e[0]).length;const others=ALLW.filter(w=>!works.includes(w)&&cnt(w)).sort((a,b)=>cnt(b)-cnt(a));return{kick:'Most awarded for',val:e[1]>1?`${e[0]} (${e[1]})`:e[0],cat:e[0],n:e[1],items:others.map(w=>({type:'case',key:w,label:CASES[w].t,sub:`Won it ${cnt(w)} ${pl(cnt(w),'time')}`,c:cnt(w)}))}}
+  if(t==='person'){const m={};works.forEach(w=>CASES[w].m.forEach(x=>m[x]=(m[x]||0)+1));const ms=Object.entries(m).sort((a,b)=>b[1]-a[1]);if(!ms.length)return null;
+    const sig=ms[0][1]>=2;const keys=sig?[ms[0][0]]:ms.map(e=>e[0]);
+    const others=byWorks(ALLW.filter(w=>!works.includes(w)&&CASES[w].m.some(x=>keys.includes(x))));
+    return{kick:sig?'Signature method':'Methods used',val:sig?METHODS[keys[0]].n:keys.length===1?METHODS[keys[0]].n:`${keys.length} different methods`,mk:keys[0],keys,sig,uses:ms[0][1],items:others.map(w=>({type:'case',key:w,label:CASES[w].t,sub:METHODS[CASES[w].m.find(x=>keys.includes(x))].n}))}}
+}
+function buildNet(s){
+  let t=s.c.type,k=s.c.key,named=null;
+  let info=centerInfo(t,k);
+  if(R.collapseOne&&t!=='case'&&info.works.length===1){named={t,k};t='case';k=info.works[0];info=centerInfo(t,k)}
+  const works=info.works,N=[],E=[];
+  const add=(o)=>{N.push(o);return o};
+  const root=add({id:'root',kind:'cen',label:entityName(t,k),et:t,ek:k,depth:0,side:'c'});
+  const SL=t==='case'?{awards:'R0',agencies:'L0',people:'R2',extra:'L2'}:t==='agency'?{awards:'R0',people:'R1',work:'L0',extra:'L1'}:t==='brand'?{awards:'R0',extra:'RT',people:'R1',work:'L0',agencies:'L1'}:{awards:'R0',people:'R1',extra:'R2',work:'L0',agencies:'L1'};
+  const slot={R0:[215,-50],R1:[190,140],R2:[165,270],RT:[150,-200],L0:[-210,-5],L1:[-150,150],L2:[-200,-230]};
+  const hdr=(g,label,count)=>add({id:'g:'+g,kind:'hd',label,count,parent:'root',depth:1,g,slot:slot[SL[g]],side:slot[SL[g]][0]>0?'r':'l'});
+  const isOpen=id=>s.open.includes(id);
+  const all=awardsFor(works);
+  const hlSet=new Set(s.hl||[]);
+  // work
+  if(t!=='case'){
+    hdr('work','Work',works.length);
+    let shown=works.slice(0,R.nWork);
+    (s.hl||[]).forEach(w=>{if(!shown.includes(w))shown.push(w)});
+    shown.forEach(w=>add({id:'w:'+w,kind:'ent',label:CASES[w].t+(R.drill==='C'?'  ·  '+CASES[w].top:''),et:'case',ek:w,parent:'g:work',depth:2,added:!works.slice(0,R.nWork).includes(w)}));
+    if(works.length>shown.length)add({id:'more:work',kind:'more',label:`+ ${works.length-shown.length} more`,parent:'g:work',depth:2});
+  }
+  // awards
+  hdr('awards','Awards',all.length);
+  const lvlNodes=(list,parent,depth,ctx)=>{const sfx='#'+ctx.sh+(ctx.w?'@'+ctx.w:'');LORDER.forEach(L=>{const n=list.filter(a=>a.L===L).length;if(!n)return;
+      const id='lvl:'+L+sfx;add({id,kind:'aw',label:`${n} ${LV[L]}`,parent,depth,L,sh:ctx.sh,w:ctx.w||null,open:isOpen(id),drill:R.drill!=='C'});
+      if(R.drill==='B'&&isOpen(id)&&!ctx.w){const ws=[...new Set(list.filter(a=>a.L===L).map(a=>a.w))];if(ws.length>1||works.length>1)ws.slice(0,R.nWork).forEach(w=>{const c=CASES[w].awards.filter(a=>a.L===L).length;add({id:'lw:'+L+sfx+':'+w,kind:'ent',label:CASES[w].t,sub:`${c} ${LV[L]}`,et:'case',ek:w,parent:id,depth:depth+1})})}
+      if(R.drill!=='C'&&isOpen(id)){const m={};list.filter(a=>a.L===L&&a.D!=='BOS').forEach(a=>m[a.D]=(m[a.D]||0)+1);const arr=Object.entries(m).sort((a,b)=>b[1]-a[1]);
+        arr.slice(0,R.nAward).forEach(([D,c])=>add({id:'dsc:'+L+':'+D+sfx,kind:'aw',label:`${DISC[D]} · ${c}`,parent:id,depth:depth+1,L,D,sh:ctx.sh,w:ctx.w||null}));
+        if(arr.length>R.nAward)add({id:'more:'+id,kind:'more',label:`+ ${arr.length-R.nAward} more`,parent:id,depth:depth+1,L,sh:ctx.sh,w:ctx.w||null});}
+    })};
+  const shm={};all.forEach(a=>{const c=CASES[a.w];const k=c.sh+'|'+c.y;(shm[k]=shm[k]||[]).push(a)});
+  const shk=Object.keys(shm).sort((a,b)=>shm[b].length-shm[a].length);
+  if(R.skipShow&&shk.length===1){lvlNodes(all,'g:awards',2,{sh:shk[0]})}
+  else shk.forEach(k=>{const id='show:'+k;const [sc,y]=k.split('|');const list=shm[k];
+    add({id,kind:'aw',label:`${list.length} ${SHOWS[sc]} ${y}`,parent:'g:awards',depth:2,open:isOpen(id),drill:true,sh:k});
+    if(isOpen(id)){const ws=[...new Set(list.map(a=>a.w))];
+      if(R.drill==='A'&&ws.length>1){byWorks(ws).slice(0,R.nWork).forEach(w=>{const wid='aww:'+k+':'+w;const n2=list.filter(a=>a.w===w).length;add({id:wid,kind:'aw',label:`${CASES[w].t} · ${n2}`,parent:id,depth:3,open:isOpen(wid),drill:true,w,sh:k});if(isOpen(wid))lvlNodes(list.filter(a=>a.w===w),wid,4,{sh:k,w})})}
+      else lvlNodes(list,id,3,{sh:k});
+    }});
+  // people
+  const ppl=peopleFor(t,k,works);
+  hdr('people','People',ppl.length);
+  ppl.slice(0,R.nPeople).forEach(p=>add({id:'p:'+p.n,kind:'ent',label:p.n,sub:t==='case'?p.r:'',et:'person',ek:p.n,parent:'g:people',depth:2}));
+  if(ppl.length>R.nPeople)add({id:'more:people',kind:'more',label:`+ ${ppl.length-R.nPeople} more`,parent:'g:people',depth:2});
+  // agencies
+  if(t==='case'||(t==='brand'&&R.brandAg)||(t==='person'&&R.personAg)){
+    const ags=agenciesFor(t,k,works);hdr('agencies','Agencies',ags.length);
+    ags.slice(0,R.nAg).forEach(a=>add({id:'a:'+a.n,kind:'ent',label:a.n,sub:a.r,et:'agency',ek:a.n,parent:'g:agencies',depth:2}));
+    if(ags.length>R.nAg)add({id:'more:agencies',kind:'more',label:`+ ${ags.length-R.nAg} more`,parent:'g:agencies',depth:2});
+  }
+  // extra
+  const x=extraFor(t,k,works);
+  if(x){const xn=add({id:'x',kind:'x',label:x.val,kick:x.kick,parent:'root',depth:1,g:'extra',slot:slot[SL.extra],side:slot[SL.extra][0]>0?'r':'l',open:isOpen('x'),x});
+    if(isOpen('x')){x.items.slice(0,5).forEach(it=>add({id:'xi:'+it.key,kind:'ent',label:it.label,sub:it.sub||'',et:it.type,ek:it.key,parent:'x',depth:2}));if(!x.items.length)add({id:'xi:none',kind:'more',label:'Nothing else yet',parent:'x',depth:2,inert:true})}}
+  // sides inherit
+  N.forEach(n=>{if(n.depth>=2){const p=N.find(m=>m.id===n.parent);n.side=p.side}});
+  return{N,t,k,works,all,ppl,x,named};
+}
+
+/* ---------- render: network ---------- */
+const $=s=>document.querySelector(s);
+const selList=(all,sel)=>all.filter(a=>a.L===sel.L&&(!sel.D||a.D===sel.D)&&(!sel.w||a.w===sel.w)&&(!sel.sh||CASES[a.w].sh+'|'+CASES[a.w].y===sel.sh));
+const shName=k=>{const [s,y]=k.split('|');return SHOWS[s]+' '+y};
+function focusSub(scr,M){
+  const {t,k,works,all,ppl,x}=M;const nm=entityName(t,k);
+  if(scr.sel){const {L,D}=scr.sel;const list=selList(all,scr.sel);const ws=[...new Set(list.map(a=>CASES[a.w].t))];
+    return `${list.length} ${LV[L]}${D?' in '+DISC[D]:''}${scr.sel.sh?' at '+shName(scr.sel.sh):''}${works.length>1?`, won by ${ws.length>3?ws.slice(0,2).join(', ')+` and ${ws.length-2} more`:listAnd(ws)}`:''}.`}
+  const f=scr.focus;
+  if(f==='awards'){const d=new Set(all.map(a=>a.D).filter(d=>d!=='-'&&d!=='BOS')).size;return `${all.length} ${pl(all.length,'award')} across ${showsText(works)} and ${d} ${pl(d,'discipline')}. Open a show to see them by level.`}
+  if(f==='people')return `${ppl.length} people ${t==='person'?'credited alongside '+nm:'credited'}. Showing the ${Math.min(R.nPeople,ppl.length)} ${t==='case'?'with the most awards across all their work':'who share the most work'}.`;
+  if(f==='agencies'){if(t==='case'){const c=CASES[k];return `${c.ag[0]} led the work${c.ag.length>1?`, with ${c.ag.length-1} ${pl(c.ag.length-1,'partner')}`:''}.`}const ags=agenciesFor(t,k,works).sort((a,b)=>(b.c||0)-(a.c||0)).map(a=>a.n);return ags.length<=3?`${listAnd(ags)} led ${nm}'s awarded work.`:`${ags.length} agencies led ${nm}'s awarded work, ${ags[0]} most often.`}
+  if(f==='work')return works.length===1?`One awarded work: ${CASES[works[0]].t}.`:`${works.length} awarded works, most awarded first.`;
+  if(f==='extra'&&x){if(t==='case')return `${METHODS[x.mk].n}. ${x.items.length?`Also used in ${listAnd(x.items.slice(0,3).map(i=>i.label))}.`:'No other work uses it yet.'}`;
+    if(t==='brand')return `Most awarded for ${x.cat}, with ${x.n} ${pl(x.n,'award')}.`;
+    if(t==='agency')return `Made with ${x.items.length} partner ${pl(x.items.length,'company','companies')}.`;
+    if(t==='person')return x.sig?`Signature method: ${METHODS[x.mk].n}. Other teams who used it branch off it.`:`${nm} uses a different method on each work. Other teams who used them branch off it.`;}
+  return null;
+}
+function renderNet(scr,host){
+  const M=buildNet(scr);scr._m=M;
+  const {N,t,k,works,named}=M;
+  const head=named?{kick:TYPEWORD[named.t],title:named.k,sub:`${named.k} has one awarded work in the archive, so you are seeing it: ${CASES[k].t}${named.t==='agency'?'':' by '+CASES[k].ag[0]}.`}:headFor(t,k,works);
+  const fs=focusSub(scr,M);if(fs){head.sub=fs;head.focus=true}
+  host.innerHTML=`<div class="net"><div class="world"><svg class="edges"></svg></div></div>
+  ${chrome(head,scr)}
+  ${scr.panel?`<aside class="focus">${panelFor(scr,M)}</aside>`:`<button class="focus-open" data-a="panel">Focus</button>`}
+  ${t==='case'?`<button class="fullcase" data-a="fullcase" data-k="${esc(k)}"><span class="tile" style="${bg(k)}"></span><span>Full Case</span></button>`:''}
+  <button class="fit" data-a="fit" title="Show the whole network">Fit</button>`;
+  const world=host.querySelector('.world');
+  const sel=scr.sel?selId(scr.sel):null;
+  N.forEach(n=>{const el=document.createElement('button');el.className='n '+n.kind+(n.et&&isSample(n.et,n.ek)?' smpn':'')+(n.open?' open':'')+(n.added?' added':'')+(sel===n.id?' sel':'')+(scr.focus===n.g&&n.kind==='hd'?' sel':'');el.dataset.id=n.id;
+    if(n.kind==='cen')el.innerHTML=cenHTML(t,k);
+    else if(n.kind==='hd')el.innerHTML=`${esc(n.label)} <small>${n.count}</small>`;
+    else if(n.kind==='x')el.innerHTML=`<small>${esc(n.kick)}</small>${esc(n.label)}`;
+    else el.innerHTML=esc(n.label)+(n.sub?`<small>${esc(n.sub)}</small>`:'')+(n.drill?`<i>${n.open?'–':'+'}</i>`:'');
+    if(scr.hl&&n.et==='case'&&n.id.startsWith('w:')&&!scr.hl.includes(n.ek))el.classList.add('dim');
+    world.appendChild(el);n.el=el;n.bw=el.offsetWidth;n.bh=el.offsetHeight});
+  // layout
+  const byId=Object.fromEntries(N.map(n=>[n.id,n]));
+  const box=n=>{const l=n.side==='c'?n.x-n.bw/2:n.side==='l'?n.x-n.bw:n.x;return{l,r:l+n.bw,t:n.y-n.bh/2,b:n.y+n.bh/2}};
+  N[0].x=0;N[0].y=0;
+  N.filter(n=>n.depth===1).forEach(n=>{n.x=n.slot[0];n.y=n.slot[1];n.side='c';n.cside=n.slot[0]>0?'r':'l'});
+  N.forEach(n=>{if(n.depth===2){n.side=byId[n.parent].cside}else if(n.depth>2)n.side=byId[n.parent].side});
+  const maxD=Math.max(...N.map(n=>n.depth));const edgeR={},edgeL={};
+  for(let d=2;d<=maxD;d++){
+    const lvl=N.filter(n=>n.depth===d);
+    const kids={};lvl.forEach(n=>(kids[n.parent]=kids[n.parent]||[]).push(n));
+    Object.entries(kids).forEach(([pid,arr])=>{const p=byId[pid],pb=box(p);const gap=Math.max(...arr.map(a=>a.bh))+(pid==='g:agencies'?22:10);
+      arr.forEach((n,i)=>{n.x=n.side==='r'?Math.max(pb.r,edgeR[d-1]||-1e9)+40:Math.min(pb.l,edgeL[d-1]||1e9)-40;n.y=p.y+(i-(arr.length-1)/2)*gap})});
+    ['l','r'].forEach(sd=>{const col=lvl.filter(n=>n.side===sd).sort((a,b)=>(byId[a.parent].y-byId[b.parent].y)||(a.y-b.y));
+      for(let it=0;it<3;it++){for(let i=1;i<col.length;i++){const need=col[i-1].y+(col[i-1].bh+col[i].bh)/2+(col[i-1].parent!==col[i].parent?28:col[i].parent==='g:agencies'?22:8);if(col[i].y<need)col[i].y=need}}
+      // pull block back toward centre of mass
+      if(col.length){const want=col.reduce((a,n)=>a+byId[n.parent].y,0)/col.length,have=col.reduce((a,n)=>a+n.y,0)/col.length;col.forEach(n=>n.y+=(want-have)*0.6)}
+      // keep x columns aligned by the furthest parent edge
+      const xs=col.map(n=>n.x);if(col.length){const ex=sd==='r'?Math.max(...xs):Math.min(...xs);col.forEach(n=>n.x=ex)}
+    });
+    lvl.forEach(n=>{const b=box(n);if(n.side==='r')edgeR[d]=Math.max(edgeR[d]||-1e9,b.r);else edgeL[d]=Math.min(edgeL[d]||1e9,b.l)});
+  }
+  N.forEach(n=>{const b=box(n);n.el.style.left=b.l+'px';n.el.style.top=b.t+'px';n.b=b});
+  // edges
+  const svg=world.querySelector('.edges');let paths='';
+  N.forEach(n=>{if(!n.parent)return;const p=byId[n.parent];const right=n.x>p.x;const sx=right?p.b.r:p.b.l,sy=p.y,ex=right?n.b.l:n.b.r,ey=n.y;const mx=(sx+ex)/2;
+    paths+=`<path d="M${sx} ${sy}C${mx} ${sy},${mx} ${ey},${ex} ${ey}" class="${scr.hl&&n.id.startsWith('w:')&&!scr.hl.includes(n.ek)?'dim':''}"/>`});
+  svg.innerHTML=paths;
+  // camera
+  const net=host.querySelector('.net');const W=net.clientWidth,H=net.clientHeight;
+  const panelW=scr.panel&&W>720?300:0;const hl=host.querySelector('.headline');const hb=hl?hl.getBoundingClientRect().bottom-host.getBoundingClientRect().top:150;const area={l:W<600?16:76,t:Math.max(110,Math.min(hb+12,W<720?400:200)),r:W-panelW-24,b:H-96-(scr.panel&&W<=720?H*.3:0)};
+  let target=N;
+  if(scr.cam&&byId[scr.cam]){const c=byId[scr.cam];target=N.filter(n=>n.id===c.id||n.parent===c.id||n.id===c.parent)}
+  const bb=target.reduce((a,n)=>({l:Math.min(a.l,n.b.l),r:Math.max(a.r,n.b.r),t:Math.min(a.t,n.b.t),b:Math.max(a.b,n.b.b)}),{l:1e9,r:-1e9,t:1e9,b:-1e9});
+  const aw=Math.max(120,area.r-area.l),ah=Math.max(120,area.b-area.t);
+  let sc=Math.min(aw/(bb.r-bb.l+40),ah/(bb.b-bb.t+40),1.1);sc=Math.max(sc,W<600?.5:.68);
+  const pan=scr.pan||[0,0];const tx=area.l+aw/2-sc*(bb.l+bb.r)/2+pan[0],ty=area.t+ah/2-sc*(bb.t+bb.b)/2+pan[1];
+  const tf=`translate(${tx}px,${ty}px) scale(${sc})`;scr._base=[tx-pan[0],ty-pan[1],sc];
+  if(scr._tf&&scr._tf!==tf){world.style.transform=scr._tf;world.getBoundingClientRect();world.style.transition='transform .6s cubic-bezier(.3,.7,.2,1)'}
+  world.style.transform=tf;scr._tf=tf;
+  if(!scr._grown&&!matchMedia('(prefers-reduced-motion: reduce)').matches){scr._grown=true;const from=window._from;window._from=null;
+    const cxy=n=>[tx+sc*(n.b.l+n.b.r)/2,ty+sc*(n.b.t+n.b.b)/2];const rc=cxy(N[0]);const start=from?[from.x,from.y]:rc;
+    N.forEach(n=>{const c=cxy(n);const dx=(start[0]-c[0])/sc,dy=(start[1]-c[1])/sc;n.el.style.transition='none';n.el.style.transform=`translate(${dx}px,${dy}px) scale(${n.id==='root'?.8:.25})`;if(n.id!=='root')n.el.style.opacity='0'});
+    svg.style.opacity='0';world.getBoundingClientRect();
+    requestAnimationFrame(()=>{N.forEach((n,i)=>{const d=(n.id==='root'?0:.12+n.depth*.09+Math.min(i,20)*.012).toFixed(3);n.el.style.transition=`transform .8s cubic-bezier(.2,.85,.25,1) ${d}s, opacity .45s ${d}s`;n.el.style.transform='';n.el.style.opacity=''});svg.style.transition='opacity .7s .45s';svg.style.opacity='1';
+      setTimeout(()=>N.forEach(n=>{n.el.style.transition=''}),1600)});
+  }else scr._grown=true;
+  const prev=new Set(scr._ids||[]);if(scr._ids)N.forEach(n=>{if(!prev.has(n.id))n.el.classList.add('new')});scr._ids=N.map(n=>n.id);
+  scr._count=N.length-1;scr._scale=sc;
+}
+function selId(sel){return sel.id}
+function cenHTML(t,k){
+  if(t==='case')return`<span class="tile big" style="${bg(k)}"></span><b>${esc(CASES[k].t)}</b>${CASES[k].s?SMP:''}`;
+  if(t==='agency')return`<span class="tile big logo">${esc(shortName(k))}</span><b>${esc(k)}</b>${isSample(t,k)?SMP:''}`;
+  if(t==="brand")return`<span class="tile big logo" style="background:#c4c4c4;color:#1d1d1d">${esc(shortName(k))}</span><b>${esc(k)}</b>${isSample(t,k)?SMP:''}`;
+  return`<span class="tile big face">${esc(initials(k))}</span><b>${esc(k)}</b>${isSample(t,k)?SMP:''}`;
+}
+const initials=s=>s.split(/\s+/).filter(w=>/[A-Za-zÀ-ž]/.test(w[0])).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const shortName=s=>s.length<=12?s:s.split(/\s+/)[0];
+function headFor(t,k,works){
+  const all=awardsFor(works),gold=all.filter(a=>'BDG'.includes(a.L)).length;
+  if(t==='case'){const c=CASES[k];return{kick:'Work',title:c.t,sub:`${c.top} at ${c.show}${c.one?'. '+c.one:', with '+nAw(k)+' '+pl(nAw(k),'award')+'.'}`}}
+  if(t==='agency'){return{kick:'Agency',title:k,sub:`${works.length} awarded ${pl(works.length,'work')} and ${all.length} ${pl(all.length,'award')} across ${showsText(works)}. ${gold} ${gold===1?'is':'are'} Gold or better.`}}
+  if(t==='brand'){const la=works.map(w=>CASES[w].ag[0]);const ags=[...new Set(la)].sort((x,y)=>la.filter(z=>z===y).length-la.filter(z=>z===x).length);return{kick:'Brand',title:k,sub:`${works.length} awarded ${pl(works.length,'work')} across ${showsText(works)}, made with ${ags.length>3?ags.slice(0,2).join(', ')+` and ${ags.length-2} more agencies`:listAnd(ags)}.`}}
+  const p=PE[k];const role=p.roles[works[0]];return{kick:'Person',title:k,sub:`${role}. Credited on ${works.length} awarded ${pl(works.length,'work')}: ${listAnd(works.map(w=>CASES[w].t))}.`};
+}
+const ICON={back:'<svg width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="#1b1b1a" stroke-width="1.6"><path d="M5 1 1 5l4 4"/><path d="M1 5h9a5 5 0 0 1 0 10"/></svg>',mag:'<svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="#fff" stroke-width="1.6"><circle cx="6.5" cy="6.5" r="5"/><path d="m10.5 10.5 3.5 3.5"/></svg>',mic:'<svg width="12" height="16" viewBox="0 0 12 16" fill="none" stroke="#fff" stroke-width="1.5"><rect x="3.5" y="1" width="5" height="9" rx="2.5"/><path d="M1 8a5 5 0 0 0 10 0M6 13v2"/></svg>'};
+const TOPBAR='<header class="bar"><span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="tabs"><span class="seg"><b>Explore</b><span>Collections</span></span><span class="menu"><i></i><i></i></span></span><span class="acct"><span class="su">Sign up</span><span class="ca">Create an account</span></span></header>';
+function headHTML(head,scr){return`<div class="headline"><div class="kick">${esc(head.kick)}</div><h2>${esc(head.title)}</h2>${head.sub?`<p>${esc(head.sub)}</p>`:''}${scr.also&&scr.also.length?`<p class="also">Also matches: ${scr.also.map(a=>`<button data-a="ent" data-t="${a.type}" data-k="${esc(a.key)}">${esc(a.name)}</button>`).join(' ')}</p>`:''}</div>`}
+function chrome(head,scr,inPage){
+  const q=scr.bar||scr.q||head.title;const chip=scr.chip||(scr.res&&scr.res.type?TYPEWORD[scr.res.type]:head.kick);
+  return`${TOPBAR}
+  ${stack.length>1?`<button class="backbtn" data-a="back" aria-label="Back">${ICON.back}</button>`:''}
+  ${inPage?'':headHTML(head,scr)}
+  <form class="sbar" data-a="search"><span class="mag">${ICON.mag}</span>${chip?`<span class="chip">${esc(chip)} <i>×</i></span>`:''}<input id="sq" value="${esc(q)}" aria-label="Search the Annual" autocomplete="off"><span class="brief">Brief ▾</span><span class="mic">${ICON.mic}</span></form>`;
+}
+
+/* ---------- focus panel ---------- */
+function panelFor(scr,M){
+  const {t,k,works,all,ppl,x}=M;const f=scr.focus;const nm=entityName(t,k);
+  const P=(title,body)=>`<div class="ftitle"><span class="spin">✳</span>${esc(title)}<button data-a="closepanel" aria-label="Close">×</button></div><div class="fbody">${body}</div>`;
+  const gold=all.filter(a=>'BDG'.includes(a.L)).length;
+  const discs=new Set(all.map(a=>a.D).filter(d=>d!=='-'&&d!=='BOS')).size;
+  if(scr.sel){const {L,D,w}=scr.sel;let list=selList(all,scr.sel);
+    const title=D?`${DISC[D]}, ${LV[L]}`:`${list.length} ${LV[L]}`;
+    const multi=works.length>1;
+    return P(title,`${multi?`<p>Won by ${listAnd([...new Set(list.map(a=>CASES[a.w].t))])}.</p>`:''}<ul class="flist">${list.slice(0,8).map(a=>`<li>${esc(a.C)}${D?'':`<small>${esc(DISC[a.D])}</small>`}${multi?`<small>${esc(CASES[a.w].t)}</small>`:''}</li>`).join('')}</ul>${list.length>8?`<button class="flink" data-a="awardlist" data-l="${L}" data-d="${D||''}" data-sh="${esc(scr.sel.sh||'')}">See all ${list.length}</button>`:''}`)}
+  if(f==='awards'){const td=topDisc(works);const golds={};all.filter(a=>a.L==='G').forEach(a=>golds[a.C]=(golds[a.C]||0)+1);const g=Object.entries(golds).sort((a,b)=>b[1]-a[1])[0];
+    return P('Awards',`<p class="big">${all.length}</p><p>awards across ${esc(showsText(works))} and ${discs} ${pl(discs,'discipline')}. ${gold} ${gold===1?'is':'are'} Gold or better.</p>${td?`<p>Strongest in ${esc(td.d)}, with ${td.n} ${pl(td.n,'award')}.</p>`:''}${g&&g[1]>2?`<p>${g[1]} of the Golds are for ${esc(g[0])}.</p>`:''}`)}
+  if(f==='people'){
+    if(t==='case'){const c=CASES[k];let best=null;ALLW.forEach(w=>{if(w===k)return;const o=c.people.filter(p=>CASES[w].people.some(q=>q.n===p.n)).length;if(o&&(!best||o>best.o))best={w,o}});
+      return P('People',`<p class="big">${c.people.length}</p><p>people credited on ${esc(c.t)}.</p>${best?`<p>${best.o} of them are also credited on ${esc(CASES[best.w].t)}, also by ${esc(CASES[best.w].ag[0])}. They are the team that keeps winning together.</p>`:`<p>None of them appear on other work in the archive yet.</p>`}<button class="flink" data-a="peoplegrid">See all ${c.people.length}</button>`)}
+    const rep=ppl.filter(p=>p.shared>1);
+    return P('People',`<p class="big">${ppl.length}</p><p>people credited ${t==='person'?'alongside '+esc(k):'on '+esc(k)+(k.endsWith('s')?"'":"'s")+' work'}.</p>${rep.length?`<p>${rep.length} ${rep.length===1?'is':'are'} credited on more than one of these works, led by ${esc(rep[0].n)}.</p>`:''}<button class="flink" data-a="peoplegrid">See all ${ppl.length}</button>`)}
+  if(f==='agencies'){if(t==='case'){const c=CASES[k];const cross=c.ag.slice(1).filter(a=>AG[a].works.length>1);
+      return P('Agencies',`<p>${esc(c.ag[0])} led the work${c.ag.length>1?` with ${c.ag.length-1} ${pl(c.ag.length-1,'partner')}: ${listAnd(c.ag.slice(1).map((a,i)=>`${a} (${c.agr[i+1].toLowerCase()})`))}`:''}.</p>${cross.map(a=>`<p>${esc(a)} also worked on ${listAnd(AG[a].works.filter(w=>w!==k).map(w=>CASES[w].t))}.</p>`).join('')}`)}
+    const ags=agenciesFor(t,k,works);return P('Agencies',`<p>${esc(nm)}'s work was led by ${listAnd(ags.map(a=>a.n))}.</p>`)}
+  if(f==='work'){return P('Work',`<p>${works.length} awarded ${pl(works.length,'work')}, most awarded first.</p><ul class="flist">${works.slice(0,6).map(w=>`<li>${esc(CASES[w].t)}<small>${nAw(w)} ${pl(nAw(w),'award')} · ${esc(CASES[w].top)}</small></li>`).join('')}</ul>`)}
+  if(f==='extra'&&x){
+    if(t==='case'){const m=METHODS[x.mk];return P('Method',`<p class="big2">${esc(m.n)}</p>${CASES[k].why?`<p>${esc(CASES[k].why)}</p>`:''}${x.items.length?`<p>Also in ${listAnd(x.items.map(i=>i.label))}.</p>`:''}<p class="fnote">Spotted by The Annual. Not part of the entry.</p>`)}
+    if(t==='agency')return P('Made with',`<p>${esc(nm)} made its awarded work with ${listAnd(x.items.map(i=>i.label))}.</p>`);
+    if(t==='brand')return P('Most awarded for',`<p class="big2">${esc(x.cat)}</p><p>${esc(nm)} won it ${x.n} ${pl(x.n,'time')}.</p><p>${x.items.length?`Also won it: ${listAnd(x.items.slice(0,4).map(i=>`${i.label} (${i.c})`))}.`:'No other work in the archive won it yet.'}</p>`);
+    if(t==='person')return P(x.kick,x.sig?`<p class="big2">${esc(METHODS[x.mk].n)}</p><p>${esc(nm)} used it on ${x.uses} awarded works.${x.items.length?` Other teams who used it: ${listAnd(x.items.slice(0,3).map(i=>i.label))}.`:''}</p><p class="fnote">Spotted by The Annual. Not part of the entry.</p>`:`<p>No method repeats across ${esc(nm)}'s work yet. Each work uses a different one:</p><ul class="flist">${x.keys.map(k=>`<li>${esc(METHODS[k].n)}<small>${esc(works.filter(w=>CASES[w].m.includes(k)).map(w=>CASES[w].t).join(', '))}</small></li>`).join('')}</ul><p class="fnote">Spotted by The Annual. Not part of the entry.</p>`);
+  }
+  // overview
+  const golds={};all.filter(a=>a.L==='G').forEach(a=>golds[a.C]=(golds[a.C]||0)+1);const gc=Object.entries(golds).sort((a,b)=>b[1]-a[1])[0];
+  const td=topDisc(works);
+  if(t==='case'){const c=CASES[k];let best=null;ALLW.forEach(w=>{if(w===k)return;const o=c.people.filter(p=>CASES[w].people.some(q=>q.n===p.n)).length;if(o&&(!best||o>best.o))best={w,o}});
+    const parts=[];if(c.sum&&c.sum.Results)parts.push(`<p><b>Result.</b> ${esc(c.sum.Results)}</p>`);
+    if(gc&&gc[1]>2)parts.push(`<p>${gc[1]} of its Golds are for ${esc(gc[0])}.</p>`);
+    if(best)parts.push(`<p>Same team: ${best.o} of its people also made ${esc(CASES[best.w].t)}.</p>`);
+    if(!parts.length&&td)parts.push(`<p>Strongest in ${esc(td.d)}.</p>`);
+    return P('Insights',parts.join(''))}
+  const ord=n=>n+(n%10===1&&n%100!==11?'st':n%10===2&&n%100!==12?'nd':n%10===3&&n%100!==13?'rd':'th');
+  const brands=[...new Set(works.map(w=>CASES[w].b))],leadsAll=works.map(w=>CASES[w].ag[0]),leads=[...new Set(leadsAll)].sort((a,b)=>leadsAll.filter(x=>x===b).length-leadsAll.filter(x=>x===a).length);
+  const out=[];
+  if(t==='agency'){const pts={};ALLW.forEach(w=>{const a=CASES[w].ag[0];pts[a]=(pts[a]||0)+CASES[w].pts});const rk=Object.keys(pts).sort((a,b)=>pts[b]-pts[a]);const r=rk.indexOf(k);
+    out.push(r>=0?`Ranks ${ord(r+1)} of ${rk.length} agencies by points in The Annual.`:`Credited as a partner, never as the lead agency.`);
+    out.push(`Made work for ${brands.length} ${pl(brands.length,'brand')}: ${brands.length>3?brands.slice(0,3).join(', ')+` and ${brands.length-3} more`:listAnd(brands)}.`);
+    if(gc&&gc[1]>2)out.push(`${gc[1]} of its Golds are for ${gc[0]}.`)}
+  if(t==='brand'){const aw={};ALLW.forEach(w=>{const b=CASES[w].b;aw[b]=(aw[b]||0)+nAw(w)});const rk=Object.keys(aw).sort((a,b)=>aw[b]-aw[a]);
+    out.push(`Ranks ${ord(rk.indexOf(k)+1)} of ${rk.length} brands by number of awards.`);
+    out.push(leads.length===1?`Every awarded work was made with ${leads[0]}.`:`Made with ${leads.length} agencies, ${leads[0]} most.`);
+    if(td)out.push(`Strongest in ${td.d}.`)}
+  if(t==='person'){const roles=[...new Set(works.map(w=>PE[k].roles[w]))];
+    out.push(roles.length===1?`${roles[0]} on ${works.length>1?'every work':'this work'}.`:`Roles: ${listAnd(roles)}.`);
+    out.push(`Won with ${listAnd(leads)}, for ${listAnd(brands)}.`);
+    const close=ppl.filter(p=>p.shared===works.length&&works.length>1);if(close.length)out.push(`${close.length} people are on every one of these works, led by ${close[0].n}.`)}
+  if(!out.length&&td)out.push(`Strongest in ${td.d}.`);
+  return P('Insights',out.map(x=>`<p>${esc(x)}</p>`).join(''));
+}
+
+/* ---------- other views ---------- */
+function tileHTML(w,size){return`<span class="tile ${size||''}" style="${bg(w)}"></span>`}
+const FACETS={
+  level:{n:'Award',val:w=>{const L=LORDER.find(L=>CASES[w].awards.some(a=>a.L===L));return L==='B'||L==='D'?'Best of':L==='P'?'Special award':LV[L]}},
+  show:{n:'Show',val:w=>CASES[w].show},
+  disc:{n:'Type of work',vals:w=>[...new Set(CASES[w].awards.map(a=>a.D).filter(d=>d!=='-'&&d!=='BOS'))]},
+  ind:{n:'Industry',val:w=>CASES[w].ind[0]||null}
+};
+const fvals=(f,w)=>FACETS[f].vals?FACETS[f].vals(w):[FACETS[f].val(w)].filter(Boolean);
+function applyFilters(W,fs){return W.filter(w=>Object.entries((fs||[]).reduce((m,x)=>((m[x.f]=m[x.f]||[]).push(x.v),m),{})).every(([f,vs])=>fvals(f,w).some(v=>vs.includes(v))))}
+function chipsFor(scr,W){
+  const skip=scr.res&&scr.res.type==='discipline'?'disc':scr.res&&scr.res.type==='level'?'level':scr.res&&scr.res.type==='show'?'show':null;
+  const sel=scr.filters||[];const out=sel.map(x=>({...x,on:true,c:null}));
+  const cand=[];
+  Object.keys(FACETS).forEach(f=>{if(f===skip)return;const m={};W.forEach(w=>fvals(f,w).forEach(v=>m[v]=(m[v]||0)+1));
+    const vals=Object.entries(m).filter(([v,c])=>c<W.length&&c>1&&!sel.some(x=>x.f===f&&x.v===v)).sort((a,b)=>b[1]-a[1]);
+    if(vals.length<1)return;const top=vals.slice(0,3);const score=top.reduce((a,[,c])=>a+Math.min(c,W.length-c),0)/W.length;cand.push({f,score,top})});
+  cand.sort((a,b)=>b.score-a.score).slice(0,2).forEach(c=>c.top.forEach(([v,n])=>out.push({f:c.f,v,c:n})));
+  return out.slice(0,7);
+}
+function renderGrid(scr,host){
+  let head,body;
+  if(scr.kind==='people'){const items=scr.items;
+    head={kick:`${items.length} people`,title:scr.title,sub:scr.sub};
+    body=`<div class="pgrid">${items.map(p=>`<button class="pcard" data-a="ent" data-t="person" data-k="${esc(p.n)}"><span class="tile face">${esc(initials(p.n))}</span><b>${esc(p.n)}</b><small>${esc(p.r)}</small></button>`).join('')}</div>`}
+  else{const ALL=scr.ids;const W=applyFilters(ALL,scr.filters);const td=topDisc(W);const fl=(scr.filters||[]).map(x=>x.v);
+    head={kick:`${est(W.length)} ${pl(W.length,'result')} for`,title:scr.title,sub:fl.length?`Filtered by ${listAnd(fl)}. ${est(W.length,1)} of ${est(ALL.length,1)}, most awarded first.`:scr.sub||(W.length>1?`Most awarded first: ${CASES[W[0]].t} leads with ${nAw(W[0])} ${pl(nAw(W[0]),'award')}. ${(g=>g<W.length?`${est(g,1)} of ${est(W.length,1)} won Gold or better.`:'')(W.filter(w=>CASES[w].awards.some(a=>'BDG'.includes(a.L))).length)}`:W.length===1?`${CASES[W[0]].t} for ${CASES[W[0]].b}, by ${CASES[W[0]].ag[0]}.`:'')};
+    const shown=Math.min(W.length,(scr.pages||1)*R.page);
+    body=`<div class="wgrid">${W.slice(0,shown).map(w=>{const c=CASES[w];return`<button class="wcard" data-a="ent" data-t="case" data-k="${w}" data-from="grid"><span class="tile wide" style="${bg(w)}">${c.s?SMP:''}</span><b>${esc(c.t)}</b><small>${esc(c.b)} · ${esc(c.ag[0])}</small><span class="pills"><span class="pill">${esc(c.top)}</span>${nAw(w)>1?`<span class="pill">+${nAw(w)-1}</span>`:''}</span>${c.people.length?`<small class="cred">${esc(c.people.slice().sort((a,b)=>sen(b.r)-sen(a.r))[0].n)} and ${c.people.length-1} more</small>`:''}</button>`}).join('')}</div>${shown<W.length||R.scale==='archive'?`<div class="more"><p>Showing ${shown} of ${est(W.length)}, most awarded first.</p>${shown<W.length?`<button data-a="loadmore">Show more</button>`:''}</div>`:''}`}
+  const chips=scr.kind!=='people'&&R.chips&&scr.ids.length>3?chipsFor(scr,applyFilters(scr.ids,scr.filters)):[];
+  host.innerHTML=`<div class="page">${headHTML(head,scr)}${body}</div>${chips.length?`<div class="fchips">${chips.map((c,i)=>`<button data-a="chip" data-f="${c.f}" data-v="${esc(c.v)}" class="${c.on?'on':''}">${esc(c.v)}${c.on?' <i>×</i>':` <small>${est(c.c,1)}</small>`}</button>`).join('')}</div>`:''}${chrome(head,scr,true)}`;
+}
+function discSub(W,title){
+  const dc={};W.forEach(w=>new Set(CASES[w].awards.map(a=>a.D).filter(d=>d!=='-'&&d!=='BOS')).forEach(d=>dc[d]=(dc[d]||0)+1));
+  const d=Object.entries(dc).sort((a,b)=>b[1]-a[1])[0];
+  const ic={};W.forEach(w=>{const c=CASES[w];const ind=c.ind||[];ind.forEach(x=>ic[x]=(ic[x]||0)+1)});
+  const i=Object.entries(ic).sort((a,b)=>b[1]-a[1])[0];
+  const gold=W.filter(w=>CASES[w].awards.some(a=>'BDG'.includes(a.L))).length;
+  return`It shows up most often in ${d?DISC[d[0]]:'many kinds of work'}${d?` (${est(d[1],1)} of ${est(W.length,1)})`:''}${i&&i[1]>1?` and in ${i[0].toLowerCase()}`:''}. ${est(gold,1)} won Gold or better.`;
+}
+function renderDisc(scr,host){
+  const W=scr.works;
+  const head={kick:`${est(W.length)} results for`,title:scr.title,sub:discSub(W)};
+  const pos=[[66,30],[36,56],[66,74],[44,86],[84,52],[22,34]];
+  const max=Math.max(...scr.groups.map(g=>g.n));
+  const tileFor=(g,j,tf)=>g.kind==='agencies'?`<span class="tile sm logo" style="transform:${tf}">${esc(shortName(g.items[j]))}</span>`:g.kind==='people'?`<span class="tile sm face" style="transform:${tf}">${esc(initials(g.items[j]))}</span>`:`<span class="tile sm" style="${bg(g.works[j])};transform:${tf}"></span>`;
+  const dots=W.slice(0,120).map((w,k)=>{const cols=14,x=6+(k%cols)*(88/cols),y=34+Math.floor(k/cols)*8;return y>86?'':`<span class="dot" style="left:${x}%;top:${y}%;${bg(w)}"></span>`}).join('');
+  host.innerHTML=`<div class="disc">${dots}${scr.groups.slice(0,6).map((g,i)=>{const len=g.kind==='works'?g.works.length:g.items.length;const n=Math.min(len,9);const sp=0.75+0.5*g.n/max;
+    return`<button class="cluster" style="left:${pos[i][0]}%;top:${pos[i][1]}%" data-a="group" data-i="${i}">${Array.from({length:n},(_,j)=>{const r=(16+20*Math.sqrt(j))*sp,a=j*2.4;return tileFor(g,j,`translate(calc(-50% + ${(Math.cos(a)*r*1.6).toFixed(1)}px),calc(-50% + ${(Math.sin(a)*r).toFixed(1)}px)) rotate(${(j%3-1)*4}deg)`)}).join('')}<span class="clabel">${esc(g.label)} <small>${est(g.n,1)}</small></span></button>`}).join('')}</div>${chrome(head,scr)}`;
+}
+function renderList(scr,host){
+  let head,rows;
+  if(scr.kind==='agencies'||scr.kind==='countries'){
+    const m={};ALLW.forEach(w=>{const c=CASES[w];const key=c.ag[0];const e=m[key]=m[key]||{n:key,works:[],pts:0,aw:0};e.works.push(w);e.pts+=c.pts;e.aw+=nAw(w)});
+    const arr=Object.values(m).sort((a,b)=>b.pts-a.pts||b.aw-a.aw).slice(0,12);
+    head={kick:`${Object.keys(m).length} ${scr.kind} ranked`,title:scr.title,sub:`Lead agencies across ${showsText(ALLW)}, ranked by points across ${ALLW.length} awarded works. ${arr[0].n} leads with ${fmt(arr[0].pts)} points.`};
+    rows=arr.map((e,i)=>`<button class="row" ${scr.kind==='agencies'?`data-a="ent" data-t="agency" data-k="${esc(e.n)}" data-from="list"`:''}><span class="rank">${String(i+1).padStart(2,'0')}</span><span class="rname"><b>${esc(e.n)}</b><small>${e.works.length} ${pl(e.works.length,'work')} · ${e.aw} ${pl(e.aw,'award')} · ${fmt(e.pts)} pts</small></span><span class="rtiles">${e.works.slice(0,4).map(w=>tileHTML(w,'sm')).join('')}</span></button>`).join('');
+  }else if(scr.kind==='companies'){
+    head={kick:'Agencies',title:scr.title,sub:'Lead agency first, then partners.'};
+    rows=scr.items.map((a,i)=>`<button class="row" data-a="ent" data-t="agency" data-k="${esc(a.n)}" data-from="list"><span class="rank">${String(i+1).padStart(2,'0')}</span><span class="rname"><b>${esc(a.n)}</b><small>${esc(a.r)}</small></span></button>`).join('');
+  }else if(scr.kind==='awards'){
+    head={kick:`${scr.list.length} awards`,title:scr.title,sub:scr.sub};
+    rows=scr.list.map(a=>`<button class="row" data-a="ent" data-t="case" data-k="${a.w}" data-from="list"><span class="rank sm">${esc(LV[a.L])}</span><span class="rname"><b>${esc(a.C)}</b><small>${esc(DISC[a.D])} · ${esc(CASES[a.w].t)} · ${esc(CASES[a.w].show)}</small></span></button>`).join('');
+  }else{const W=scr.ids||byWorks(ALLW);
+    head={kick:`${W.length} works ranked`,title:scr.title,sub:`Ranked by number of awards across ${showsText(W)}. ${CASES[W[0]].t} leads with ${nAw(W[0])}.`};
+    rows=W.slice(0,15).map((w,i)=>`<button class="row" data-a="ent" data-t="case" data-k="${w}" data-from="list"><span class="rank">${String(i+1).padStart(2,'0')}</span><span class="rname"><b>${esc(CASES[w].t)}</b><small>${esc(CASES[w].b)} · ${esc(CASES[w].ag[0])} · ${nAw(w)} ${pl(nAw(w),'award')}</small></span><span class="rtiles">${tileHTML(w,'sm')}</span></button>`).join('')}
+  host.innerHTML=`<div class="page list">${headHTML(head,scr)}${rows}</div>${chrome(head,scr,true)}`;
+}
+function renderCase(scr,host){
+  const c=CASES[scr.id];const head={kick:'Work',title:c.t,sub:`${c.b} · ${c.ag[0]}`};
+  const lv=LORDER.map(L=>[L,c.awards.filter(a=>a.L===L).length]).filter(x=>x[1]);
+  host.innerHTML=`<div class="page casep">${headHTML(head,scr)}<div class="hero" style="${bg(scr.id)}">${c.s?SMP:''}</div>
+  <div class="cbody">${c.one?`<p class="lede">${esc(c.one)}</p>`:''}${c.sum?Object.entries(c.sum).map(([h,v])=>`<h4>${esc(h)}</h4><p>${esc(v)}</p>`).join(''):''}
+  <h4>Awards</h4><p>${lv.map(([L,n])=>`${n} ${LV[L]}`).join(', ')}</p>
+  ${c.people.length?`<h4>Credits</h4><p>${c.people.slice().sort((a,b)=>sen(b.r)-sen(a.r)).slice(0,5).map(p=>`<button class="lnk" data-a="ent" data-t="person" data-k="${esc(p.n)}">${esc(p.n)}</button>`).join(', ')} and ${c.people.length-5} more</p>`:''}
+  <button class="cta" data-a="ent" data-t="case" data-k="${scr.id}" data-from="net-cta">See its connections</button></div></div>${chrome(head,scr,true)}`;
+}
+function renderLand(scr,host){
+  const w=byWorks(ALLW);
+  host.innerHTML=`<div class="land">${w.map(id=>`<span class="tile cover" style="${bg(id)}"></span>`).join('')}</div>
+  ${TOPBAR}
+  <div class="landbox"><h2>Search The Annual</h2><p>${fmt(ALLW.length)} award-winning works from ${esc(showsText(ALLW))}. Search by name, feeling or method.</p>
+  <form class="sbar mid" data-a="search"><span class="mag">${ICON.mag}</span><input id="sq" placeholder="Search The Annual" aria-label="Search the Annual" autocomplete="off"><span class="brief">Brief ▾</span></form></div>`;
+}
+function renderAmbig(scr,host){
+  const head={kick:'Did you mean',title:scr.q||'',sub:`${scr.cands.length} things match. Pick one.`};
+  host.innerHTML=`<div class="page list">${headHTML(head,scr)}${scr.cands.map(c=>`<button class="row" data-a="ent" data-t="${c.type}" data-k="${esc(c.key)}" data-from="search"><span class="rank sm">${esc(TYPEWORD[c.type])}</span><span class="rname"><b>${esc(c.name)}</b></span></button>`).join('')}</div>${chrome(head,scr,true)}`;
+}
+function renderNone(scr,host){
+  const head={kick:'0 results for',title:scr.q||scr.label,sub:'Nothing in The Annual matches yet. Try a feeling like Playful, a method like Hijack a system, or a name.'};
+  host.innerHTML=`<div class="page">${headHTML(head,scr)}</div>${chrome(head,scr,true)}`;
+}
+
+/* ---------- main render ---------- */
+const SEARCHES=[['Names',['Spreadbeats','FCB','Spotify','Apple','Danilo Boer','Diego Tórgo','Area 23']],['Feelings, themes, methods, techniques',['Playful','Warm','Nostalgia','Heritage','Hijack a system people already use','Stop motion']],['Types of work and awards',['Illustration','Book Design','Best of Discipline','The One Show 2026','ADC Annual Awards 2026']],['Rankings',['Best agencies','Most awarded work']]];
+let PT='view';
+function viewOf(q){const keep=JSON.stringify(seen);try{return firstScreen(resolve(q)).v}finally{for(const k in seen)delete seen[k];Object.assign(seen,JSON.parse(keep))}}
+function renderPresets(){
+  $('#ptabs').innerHTML=[['view','By view'],['search','By search']].map(([k,l])=>`<button data-a="ptab" data-t="${k}" class="${PT===k?'on':''}">${l}</button>`).join('')+`<span class="pnote">${PT==='view'?'Sorted by the view the current rules pick. Change a rule and searches move.':'Sorted by what people type.'}</span>`;
+  const btn=q=>`<button data-a="preset" data-q="${esc(q)}">${esc(q)}</button>`;
+  let groups;
+  if(PT==='search')groups=SEARCHES.map(([h,qs])=>[h,qs]);
+  else{const all=SEARCHES.flatMap(g=>g[1]);const by={net:[],grid:[],disc:[],list:[],case:[]};all.forEach(q=>{const v=viewOf(q);(by[v]||(by[v]=[])).push(q)});
+    groups=[['Network','net'],['Grid','grid'],['Discovery','disc'],['List','list'],['Case page','case']].filter(([,v])=>by[v]&&by[v].length).map(([h,v])=>[h,by[v]]);}
+  $('#presets').innerHTML=groups.map(([h,qs])=>`<div><h4>${esc(h)}</h4>${qs.map(btn).join('')}</div>`).join('');
+}
+function render(){
+  const scr=cur();const host=$('#screen');renderPresets();
+  host.className='screen v-'+scr.v;
+  ({net:renderNet,grid:renderGrid,disc:renderDisc,list:renderList,case:renderCase,land:renderLand,ambig:renderAmbig,none:renderNone})[scr.v](scr,host);
+  renderNotes();
+}
+
+/* ---------- interactions ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a],[data-id]');if(!b)return;
+  const scr=cur();const a=b.dataset.a;
+  if(b.closest('#screen')&&b.dataset.id&&scr.v==='net'){e.preventDefault();return tapNode(scr,b.dataset.id)}
+  if(!a)return;
+  if(a==='back')return back();
+  if(a==='preset'){const q=b.dataset.q;return runSearch(q)}
+  if(a==='ent')return openEntity(b.dataset.t,b.dataset.k,b.dataset.from||(scr.v==='grid'?'grid':scr.v==='list'?'list':'search'));
+  if(a==='panel'){scr.panel=true;return render()}
+  if(a==='closepanel'){scr.panel=false;return render()}
+  if(a==='fit'){scr.cam=null;scr.pan=null;return render()}
+  if(a==='fullcase')return go({v:'case',id:b.dataset.k,move:'jump',label:'Full case',why:[['Rule','"Full case" opens the case page. Our sketch: no frame exists for it yet.']]});
+  if(a==='peoplegrid')return peopleGrid(scr);
+  if(a==='awardlist')return awardList(scr,b.dataset.l,b.dataset.d,null,b.dataset.sh);
+  if(a==='group'){const g=scr.groups[+b.dataset.i];
+    if(g.kind==='agencies')return go({v:'list',kind:'companies',items:g.items.map(n=>({n,r:`${AG[n].works.filter(w=>scr.works.includes(w)).length} ${scr.title.toLowerCase()} ${pl(AG[n].works.filter(w=>scr.works.includes(w)).length,'work')}`})).sort((a,b)=>parseInt(b.r)-parseInt(a.r)),title:`Agencies that won with ${scr.title}`,bar:scr.q||scr.title,chip:'Technique',move:'jump',label:'Agencies that won',why:[['Rule','A group of agencies opens a List: agencies have no picture to scan.'],['Assumption','Group names copied from the Figma technique sketch.']]});
+    if(g.kind==='people')return go({v:'grid',kind:'people',items:g.items.map(n=>({n,r:PE[n].roles[PE[n].works.find(w=>scr.works.includes(w))]})),title:`People who made ${scr.title.toLowerCase()} work`,sub:'Tap a name to see who they work with.',bar:scr.q||scr.title,chip:'Technique',move:'jump',label:'People who made',why:[['Rule','A group of people opens a Grid of people. A tap on a name opens their network.']]});
+    return go(Object.assign(gridWorks(g.label.startsWith('Just ')?`${scr.title}, and nothing else`:/^[A-Z][a-z]+$/.test(g.label)&&scr.res&&scr.res.type==='feeling'?`${scr.title} and ${g.label.toLowerCase()}`:`${scr.title}: ${g.label}`,g.works,[['Rule','Picking a group in Discovery goes straight to a Grid of that group. The person has already narrowed down.']],'Group',`${g.works.length} of the ${scr.works.length} works for ${scr.title}.`),{move:'jump',bar:scr.q||scr.title,chip:scr.res?TYPEWORD[scr.res.type]:''}))}
+  if(a==='tab'){NOTE=b.dataset.t;return renderNotes()}
+  if(a==='ptab'){PT=b.dataset.t;return renderPresets()}
+  if(a==='chip'){const f=b.dataset.f,v=b.dataset.v;scr.filters=scr.filters||[];const i=scr.filters.findIndex(x=>x.f===f&&x.v===v);if(i>=0)scr.filters.splice(i,1);else scr.filters.push({f,v});scr.pages=1;scr.log=scr.log||[];scr.log.push({label:`${i>=0?'Removed':'Filtered by'} ${v}`,move:'thread',why:`A filter chip narrows this Grid in place. It is not a new view, and Back is not needed to undo it.`});return render()}
+  if(a==='loadmore'){scr.pages=(scr.pages||1)+1;scr.log=scr.log||[];scr.log.push({label:'Showed more',move:'thread',why:'Paging inside the Grid.'});return render()}
+  if(a==='setr'){R[b.dataset.k]=b.dataset.v;saveRules();if(b.dataset.k==='techGroups')return rerun();{const f=(scr._m?scr._m.N:[]).find(n=>n.id.startsWith('show:'));scr.open=f?[f.id]:[];scr.cam=f?f.id:null}scr.sel=null;scr.hl=null;scr.focus='awards';return render()}
+  if(a==='reset'){R=JSON.parse(JSON.stringify(DEF));return rerun()}
+});
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-a="search"]');if(!f)return;e.preventDefault();const v=f.querySelector('input').value.trim();if(v)runSearch(v)});
+function tapNode(scr,id){
+  scr.pan=null;
+  const M=scr._m;const n=M.N.find(x=>x.id===id);if(!n||n.inert)return;
+  const step=(label,move,why)=>{scr.log=scr.log||[];scr.log.push({label,move,why});};
+  if(n.kind==='cen'){scr.focus='overview';scr.sel=null;scr.hl=null;step(`Tapped ${n.label}`,'panel','Tapping the centre resets the Focus panel to the overview.');return render()}
+  if(n.kind==='hd'){scr.focus=n.g;scr.sel=null;scr.hl=null;step(`Opened the ${n.label} header`,'panel',`A header tap changes only the Focus panel. The network stays as it is.`);return render()}
+  if(n.kind==='more'){
+    if(id==='more:people')return peopleGrid(scr);
+    if(id==='more:work')return go(Object.assign(gridWorks(`All work by ${entityName(M.t,M.k)}`,M.works,[['Rule',`Work has more than ${R.nWork} items, so "+ more" jumps to a Grid of all of it.`]],'Work'),{move:'jump',label:'All work',bar:entityName(M.t,M.k),chip:TYPEWORD[M.t]}));
+    if(id==='more:agencies'){const ags=agenciesFor(M.t,M.k,M.works);return go({v:'list',kind:'companies',items:ags,title:`${ags.length} companies on ${entityName(M.t,M.k)}`,bar:entityName(M.t,M.k),chip:TYPEWORD[M.t],move:'jump',label:'All agencies',why:[['Rule',`Agencies has more than ${R.nAg}. Companies have no picture, so the overflow goes to a List.`],['Assumption','Our proposal. No rule from the session covers this jump.']]})}
+    if(id.startsWith('more:lvl:')){return awardList(scr,n.L,'',n.w,n.sh)}
+    return;
+  }
+  if(n.kind==='x'){toggle(scr,'x',n);scr.cam=null;scr.focus='extra';scr.sel=null;scr.hl=null;step(`${n.open?'Closed':'Opened'} ${n.kick}: ${n.label}`,'thread',`The extra fact grows the current network. It does not start a new one, so the ${TYPEWORD[M.t].toLowerCase()} you searched for stays in the centre.`);return render()}
+  if(n.kind==='ent'){return leaveTo(n,()=>openEntity(n.et,n.ek,'net'))}
+  if(n.kind==='aw'){
+    const multi=M.works.length>1;
+    if(id.startsWith('show:')||id.startsWith('aww:')){const op=toggle(scr,id,n);scr.sel=null;scr.hl=null;scr.focus='awards';step(`${op?'Opened':'Closed'} ${n.label}`,'thread','Opening an award grows this network and the view moves to that branch.');return render()}
+    if(n.L&&!n.D){
+      let op=true;
+      if(R.drill!=='C')op=toggle(scr,id,n);
+      else{op=!(scr.sel&&scr.sel.id===id);}
+      scr.sel=op?{L:n.L,D:null,w:n.w||null,sh:n.sh,id}:null;
+      const hw=op&&multi&&!n.w?[...new Set(selList(M.all,scr.sel).map(a=>a.w))]:null;
+      scr.hl=hw;scr.focus='awards';
+      step(`${op?'Selected':'Closed'} ${n.label}`,'thread',hw?R.drill==='B'?`The works that won it appear on the branch (${hw.map(w=>CASES[w].t).join(', ')}) and light up in Work. Drill mode B.`:`The works that won it light up in Work (${hw.map(w=>CASES[w].t).join(', ')}); the rest dims. Drill mode C.`:op?'Its award list shows in the Focus panel.':'Branch closed.');
+      return render()}
+    if(n.D){const same=scr.sel&&scr.sel.id===id;
+      scr.sel=same?{L:n.L,D:null,w:n.w||null,sh:n.sh,id:n.parent}:{L:n.L,D:n.D,w:n.w||null,sh:n.sh,id};
+      const hw=multi&&!n.w?[...new Set(selList(M.all,scr.sel).map(a=>a.w))]:null;scr.hl=hw;
+      step(`Selected ${n.label}`,'thread',`The categories show in the Focus panel${hw?' and the winning work lights up':''}. No more rings: the network stops at discipline.`);return render()}
+  }
+}
+function leaveTo(n,fn){
+  const host=$('#screen');const hr=host.getBoundingClientRect();const r=n.el.getBoundingClientRect();
+  const from={x:r.left+r.width/2-hr.left,y:r.top+r.height/2-hr.top};
+  host.querySelector('.world').classList.add('leaving');n.el.classList.add('keep');
+  host.querySelectorAll('.focus,.headline,.fullcase').forEach(e=>e.classList.add('fadeout'));
+  setTimeout(()=>{window._from=from;fn()},matchMedia('(prefers-reduced-motion: reduce)').matches?0:380);
+}
+function toggle(scr,id,n){
+  const M=scr._m;
+  const desc=root=>{const d=new Set([root]);let grew=true;while(grew){grew=false;M.N.forEach(x=>{if(x.parent&&d.has(x.parent)&&!d.has(x.id)){d.add(x.id);grew=true}})}return d};
+  const was=scr.open.includes(id);
+  if(was){const d=desc(id);scr.open=scr.open.filter(o=>!d.has(o));scr.cam=n.parent==='root'?null:n.parent}
+  else{if(R.oneBranch){M.N.filter(x=>x.parent===n.parent&&x.id!==id).forEach(sb=>{const d=desc(sb.id);scr.open=scr.open.filter(o=>!d.has(o))})}
+    scr.open.push(id);scr.cam=id}
+  return !was;
+}
+function peopleGrid(scr){
+  const M=scr._m;const items=M.t==='case'?CASES[M.k].people.slice().sort((a,b)=>sen(b.r)-sen(a.r)):M.ppl.map(p=>({n:p.n,r:p.r}));
+  const nm=entityName(M.t,M.k);
+  const part=false;
+  go({v:'grid',kind:'people',items,bar:nm,chip:TYPEWORD[M.t],title:M.t==='case'?`${part?'Key people on':`${items.length} people worked on`} ${nm}`:`People around ${nm}`,sub:M.t==='case'?'Tap a name to see who they work with.':`Everyone credited with ${nm}, most shared work first.`,move:'jump',label:'All people',
+    why:[['Rule',`People has more than ${R.nPeople}. The network keeps a few; "+ more" jumps to a Grid of everyone.`],['Rule','A tap on any name here opens the same person network as searching for them.']].concat(part?[['Assumption','This prototype holds a shortened credit list for this work.']]:[])});
+}
+function awardList(scr,L,D,w,sh){
+  const M=scr._m;let list=selList(M.all,{L,D:D||null,w:w||null,sh:sh||null});
+  go({v:'list',kind:'awards',list,bar:entityName(M.t,M.k),chip:TYPEWORD[M.t],title:`${list.length} ${LV[L]}${D?' in '+DISC[D]:''}`,sub:`${entityName(M.t,M.k)}${sh?' at '+shName(sh):''}.`,move:'jump',label:'Award list',why:[['Rule',`More than ${R.nAward} disciplines under ${LV[L]}. Awards are rows of text with no picture, so the overflow goes to a List, not a Grid.`],['Assumption','Our proposal. No rule from the session covers this jump.']]});
+}
+function rerun(){
+  saveRules();
+  const first=stack[1];
+  if(first&&first.q){const rest=stack.slice(2);runSearch(first.q);/* keep only first screen after rule change */}
+  else render();
+}
+
+/* ---------- notes ---------- */
+let NOTE='why';
+const FINDINGS=[
+ ['Clash','People ranked by "most awards for this case" cannot work. Everyone credited on a case shares the same awards. We rank by awards across all their work, then by role.',s=>s.v==='net'&&s.c.type==='case'],
+ ['Clash','Spotify, Michelob ULTRA and most real brands have one work in this data. Their network repeats the case network one step removed. Rule "One work: show the case" opens the case network instead, with the brand named in the headline. Compare with Apple, which has many works once sample cases are on.',s=>s.v==='net'&&s.c.type!=='case'&&centerInfo(s.c.type,s.c.key).works.length===1],
+ ['Clash','Awards go Show, then level, then discipline, then category. That is four taps from the centre before you learn which work won. Drill mode B puts the winning work on the branch at the first level tap, and lights it up in Work.',s=>s.v==='net'&&s.c.type!=='case'],
+ ['Gap','Our sample has only The One Show, so the show layer adds a tap with nothing to choose. ADC data is needed to test the split. Try "Skip the show layer".',s=>s.v==='net'&&!R.skipShow],
+ ['Clash','Brand people: credits mix agency, client and vendor people. For Spotify, should People mean Spotify\'s marketers or FCB\'s creatives? Agency people have the same problem: Lap of Legends credits include Michelob brand directors under FCB\'s work.',s=>s.v==='net'&&(s.c.type==='brand'||s.c.type==='agency')],
+ ['Clash','"Every case tap opens its network" keeps the destination the same, but 11 of 15 people in the research want why it won and how it was made first. Decided (1 Dec): a tap on a work in a Grid or List opens its case page. The case network stays one tap away from there.',s=>s.v==='grid'||s.v==='list'||s.v==='case'],
+ ['Gap','At archive scale every broad search returns hundreds or thousands of works, so size limits stopped deciding anything and were removed. The view now follows the search type. Every Grid needs a stated sort and paging.',s=>s.v==='grid'||s.v==='disc'],
+ ['Clash','Grid with filter chips and Discovery groups do a similar job: both split a big set. Rule of thumb in the tool: concrete searches (type of work, award, show) open a Grid with chips; abstract ones (feeling, theme, method) open Discovery. Chips must not look like suggestions; they only appear once there are results to narrow.',s=>s.v==='grid'||s.v==='disc'],
+ ['Clash','The technique sketch groups Discovery by "Agencies that won" and "People who made". That mixes people and agencies into Discovery, which is the Network\'s job, and each group leads to a different view (List, Grid of people, Grid of work). The feeling sketch groups by feeling. Compare both with the switch above the screen.',s=>s.v==='disc'],
+ ['Clash','"Most awarded for" links work that share an award category. It is a thin link: Pub Museums won B2B Communications 6 times, mostly Bronze and Merit, against Spreadbeats\' 9 Golds. Consider matching on level too, or showing the count.',s=>s.v==='net'&&s.c.type==='brand'],
+ ['Gap','The same company is written differently across shows: "Area 23" and "Area 23, an IPG Health Company", "Michelob ULTRA" and "AB InBev / Michelob ULTRA". Networks split one agency or brand in two until names are matched.',s=>s.v==='net'&&s.c.type!=='case'],
+ ['Assumption','Cases come from the TOCC prototype: 591 real winners across ADC 2026, The One Show 2025 and 2026, ADC Europe 2025 and One Asia 2025. Methods, tones and themes are that prototype\'s AI reading of 102 of them.',s=>true],
+ ['Gap','"+ more" on People opens a Grid of people. Grid now holds two kinds of things, works and people, with different cards.',s=>s.v==='grid'&&s.kind==='people'],
+ ['Clash','"CeraVe" matches the brand CeraVe and the work Michael CeraVe. No rule says which wins. We let the exact name win and offer the other under the title.',s=>s.res&&s.res.also&&s.res.also.length],
+ ['Gap','"Ogilvy" matches three offices: Ogilvy Colombia, Ogilvy PR and Ogilvy Singapore. Is an agency the network or the office? The answer changes every Agency network.',s=>s.v==='ambig'],
+ ['Gap','Two names in one search ("FCB Spotify") has no rule. Our proposal: show the work they share in a Grid.',s=>s.res&&s.res.type==='combo'],
+ ['Gap','Parked: the Figma search bar has a "Brief" button with no view behind it, and the research says describing a brief is the most asked-for way to search.',s=>false],
+ ['Gap','No rule for an empty result. "Stop motion" is the Figma example for technique and finds nothing in this sample.',s=>s.v==='none'],
+ ['Clash','Figma copy that the data contradicts: Spreadbeats has 10 Silver, not 28. "Search for Case: e.g. Spotify": Spotify is a brand. The FCB frame\'s panel talks about Spreadbeats.',s=>s.v==='net'&&(s.c.key==='The Mill'||s.c.key==='FCB New York'||s.c.key==='spreadbeats')],
+ ['Gap','The extra fact for agency, brand and person is still open. Options to test: Made with (partners, in now for agencies), Signature method, Biggest client, Most awarded for (in now for brands), Signature method (in now for people, only when a method repeats on 2+ works, else "Methods used"; Best match was dropped because it repeated People), Breakout year (needs more than one year of data).',s=>s.v==='net'&&s.c.type!=='case'],
+ ['Gap','Recency cannot rank Work: every work in this sample is from 2025. Work is ranked by award count only.',s=>s.v==='net'&&s.c.type!=='case'],
+];
+function stepsForPath(){return stack.map((s,i)=>({s,i}))}
+function renderNotes(){
+  const scr=cur();
+  const tabs=[['why','Why'],['path','Path'],['rules','Rules'],['find','Findings']];
+  const live=FINDINGS.filter(f=>{try{return f[2](scr)}catch(e){return false}});
+  $('#ntabs').innerHTML=tabs.map(([k,l])=>`<button data-a="tab" data-t="${k}" class="${NOTE===k?'on':''}">${l}${k==='find'?` <span class="badge">${live.length}</span>`:''}</button>`).join('');
+  let h='';
+  if(NOTE==='why'){
+    const lines=(scr.why||[]).slice();
+    if(scr.v==='net'&&scr._m){const M=scr._m;
+      if(M.named)lines.push(['Rule',`One work: ${M.named.k} has one awarded work, so the case network is shown instead (rule on).`]);
+      lines.push(['Rule',`On screen: ${scr._count} nodes${scr._count>R.nodeLimit?`, over your limit of ${R.nodeLimit}`:` (limit ${R.nodeLimit})`}. People shows ${Math.min(R.nPeople,M.ppl.length)} of ${M.ppl.length}${M.t!=='case'?`, Work shows ${Math.min(R.nWork,M.works.length)} of ${M.works.length}`:''}.`]);
+      if(scr._count>R.nodeLimit)lines.push(['Clash',`Too much: ${scr._count} nodes is over the ${R.nodeLimit} you set. Turn on "One branch open" or lower the counts.`]);
+      lines.push(['Rule',M.t==='case'?`People ranked by ${R.peopleRank==='archive'?'awards across all their work, then role':R.peopleRank==='role'?'role seniority':'credit order'}.`:`People ranked by shared work with ${entityName(M.t,M.k)}, then ${R.peopleRank==='archive'?'awards across all their work':R.peopleRank==='role'?'role':'credit order'}.`]);
+      if(R.peopleRank!=='credits')lines.push(['Assumption','Role seniority is our guess from job titles (Chief > Executive Creative Director > Creative Director and so on).']);
+      if(M.x)lines.push(['Assumption',`The ${M.x.kick} node is our idea${M.t==='case'?' (method from the session). Methods are AI-generated readings of the case text, not entry data':''}.`]);
+      (scr.log||[]).slice(-3).forEach(l=>lines.push([l.move==='thread'?'Thread':'Panel',`${l.label}. ${l.why}`]));
+      lines.push(['Check',copyCheck(scr)]);
+    }else if(scr.v!=='land')lines.push(['Check',copyCheck(scr)]);
+    if(scr.v==='grid'&&scr.kind!=='people'&&R.chips)lines.push(['Assumption','Filter chips are picked from the results: the two facets (award, show, type of work, industry) that split them most evenly, top 3 values each. They narrow the Grid in place.']);
+    if(scr.v==='land')lines.push(['Rule','Opening state: search bar in the middle, covers behind it. Once a search runs, the bar docks to the bottom.'],['Assumption','Landing copy is ours.']);
+    h=`<div class="why">${lines.map(([k,t])=>`<p><span class="tag t-${k.toLowerCase()}">${k}</span>${esc(t)}</p>`).join('')}</div>`;
+  }
+  if(NOTE==='path'){
+    const items=[];stack.forEach((s,i)=>{items.push(`<li><span class="tag t-${s.move==='fresh'?'fresh':s.move==='jump'?'jump':s.move==='search'?'rule':'start'}">${{search:'Search',fresh:'New network',jump:'Jump',start:'Start'}[s.move]||s.move}</span>${esc(viewName(s))}: ${esc(s.label||'')}</li>`);(s.log||[]).forEach(l=>items.push(`<li class="sub"><span class="tag t-${l.move}">${l.move==='thread'?'Thread':'Panel'}</span>${esc(l.label)}</li>`))});
+    const taps=stack.slice(2).length+stack.reduce((a,s)=>a+(s.log||[]).length,0);
+    h=`<p class="small">${taps} ${pl(taps,'tap')} since the search. Back returns to each step as you left it.</p><ol class="path">${items.join('')}</ol>`;
+  }
+  if(NOTE==='rules')h=rulesHTML();
+  if(NOTE==='find'){const rest=FINDINGS.filter(f=>!live.includes(f));
+    h=`<p class="small">${live.length} apply to this screen. Clashes are where two rules disagree; gaps are where no rule exists.</p>${live.map(f=>`<p class="find on"><span class="tag t-${f[0].toLowerCase()}">${f[0]}</span>${esc(f[1])}</p>`).join('')}<details><summary>All other findings (${rest.length})</summary>${rest.map(f=>`<p class="find"><span class="tag t-${f[0].toLowerCase()}">${f[0]}</span>${esc(f[1])}</p>`).join('')}</details>`}
+  $('#nbody').innerHTML=h;
+  let cmp='';
+  if(scr.v==='net'&&scr._m&&scr._m.works.length>1)cmp=`<span>Awards drill-down</span>${[['A','Show, then work'],['B','Awards, then work'],['C','Award on each work']].map(([k,l])=>`<button data-a="setr" data-k="drill" data-v="${k}" class="${R.drill===k?'on':''}"><b>${k}</b> ${l}</button>`).join('')}`;
+  if(scr.v==='disc'&&scr.res&&scr.res.type==='technique')cmp=`<span>Technique groups</span>${[['figma','Like Figma'],['work','By type of work']].map(([k,l])=>`<button data-a="setr" data-k="techGroups" data-v="${k}" class="${R.techGroups===k?'on':''}">${l}</button>`).join('')}`;
+  $('#cmp').innerHTML=cmp;
+  $('#crumb').textContent=`${viewName(scr)}${scr.v==='net'?' · centred on '+entityName(scr.c.type,scr.c.key):''}`;
+}
+const viewName=s=>({land:'Landing',net:'Network',grid:'Grid',disc:'Discovery',list:'List',case:'Case page (our sketch)',ambig:'Did you mean (our sketch)',none:'No results (our sketch)'})[s.v];
+function copyCheck(scr){
+  const host=$('#screen');const h=host.querySelector('.headline h2');const inp=host.querySelector('#sq');const ft=host.querySelector('.ftitle');
+  const title=h?h.textContent:'';const q=inp?inp.value:'';
+  let target=scr.v==='net'?(scr.c.type==='case'?CASES[scr.c.key].t:scr.c.key):scr.title||'';
+  if(scr.v==='net'&&scr._m&&scr._m.named)target=scr._m.named.k;
+  const ok=[];const bad=[];
+  if(target&&title.includes(target))ok.push('headline');else if(target)bad.push(`headline says "${title}" not "${target}"`);
+  if(scr.move==='search'&&scr.q){if(norm(q)===norm(scr.q))ok.push('search bar');else bad.push('search bar does not match')}
+  if(scr.v==='net'&&ft){const body=host.querySelector('.fbody').textContent;const nm=entityName(scr._m.t,scr._m.k);const M=scr._m;const rel=[nm,...M.works.map(w=>CASES[w].t),...M.works.map(w=>CASES[w].b),...M.works.flatMap(w=>CASES[w].ag),...M.ppl.map(p=>p.n)];if(scr.focus==='overview'&&M.t!=='case'&&!rel.some(x=>body.includes(x)))bad.push('panel names nothing in this network');else ok.push('panel')}
+  return bad.length?`Copy check failed: ${bad.join('; ')}.`:`Copy check passed: ${ok.join(', ')} match${ok.length===1?'es':''} the ${scr.v==='net'?'centre':'search'}.`;
+}
+function sel(id,val,opts){return`<select id="${id}">${opts.map(([v,l])=>`<option value="${v}"${String(val)===String(v)?' selected':''}>${l}</option>`).join('')}</select>`}
+function num(id,val,min,max){return`<input type="number" id="${id}" value="${val}" min="${min}" max="${max}">`}
+function chk(id,val){return`<input type="checkbox" id="${id}"${val?' checked':''}>`}
+function rulesHTML(){
+  const fv=[['network','Network'],['grid','Grid'],['case','Case page']];const th=[['discovery','Discovery'],['grid','Grid'],['list','List']];
+  const rows=[['case','Work (case)',fv],['agency','Agency',fv.slice(0,2)],['brand','Brand',fv.slice(0,2)],['person','Person',fv.slice(0,2)],['feeling','Feeling',th],['method','Method',th],['technique','Technique',th],['discipline','Type of work',th],['level','Award level',th],['show','Award show',th],['ranking','Ranking',[['list','List'],['grid','Grid']]],['combo','Two names',[['grid','Grid'],['network','Network of the first']]]];
+  const last=cur();const lm=last.move;
+  return`<h3>1. First view for each search</h3><table class="rt">${rows.map(([k,l,o])=>`<tr><td>${l}</td><td>${sel('f_'+k,R.first[k],o)}</td></tr>`).join('')}</table>
+  <h3>2. How much shows at first</h3><table class="rt">
+  <tr><td>Archive scale</td><td>${sel('scale',R.scale,[['sample',`Our data (${ALLW.length} works)`],['archive','Full archive (estimate)']])}</td></tr>
+  <tr><td>Archive size estimate</td><td>${num('archive',R.archive,1000,200000)} works</td></tr>
+  <tr><td>Filter chips above the search bar in a Grid</td><td>${chk('chips',R.chips)}</td></tr>
+  <tr><td>Grid loads per page</td><td>${num('page',R.page,6,96)} works</td></tr>
+  <tr><td>Network: Work items</td><td>${num('nWork',R.nWork,1,12)}</td></tr>
+  <tr><td>Network: People items</td><td>${num('nPeople',R.nPeople,1,12)}</td></tr>
+  <tr><td>Network: Agencies items</td><td>${num('nAg',R.nAg,1,12)}</td></tr>
+  <tr><td>Award branches before "+ more"</td><td>${num('nAward',R.nAward,1,12)}</td></tr>
+  <tr><td>Too many nodes above</td><td>${num('nodeLimit',R.nodeLimit,8,80)}</td></tr>
+  <tr><td>Rank people by</td><td>${sel('peopleRank',R.peopleRank,[['archive','Awards across all their work'],['role','Role'],['credits','Credit order']])}</td></tr>
+  <tr><td>Brand people are</td><td>${sel('brandPeople',R.brandPeople,[['all','Everyone credited'],['client','Client side only']])}</td></tr></table>
+  <tr><td>Technique groups</td><td>${sel('techGroups',R.techGroups,[['figma','Like Figma: work, agencies, people'],['work','By type of work']])}</td></tr></table>
+  <h3>3. Network taps</h3><table class="rt">
+  <tr><td>Awards drill-down</td><td>${sel('drill',R.drill,[['B','B. Awards first, winning work joins the branch'],['A','A. Show, then work, then awards'],['C','C. Award shown on each work']])}</td></tr>
+  <tr><td>Skip the show layer when there is one show</td><td>${chk('skipShow',R.skipShow)}</td></tr>
+  <tr><td>One branch open at a time</td><td>${chk('oneBranch',R.oneBranch)}</td></tr>
+  <tr><td>Show the extra fact node</td><td>${chk('extra',R.extra)}</td></tr>
+  <tr><td>One work: show the case instead</td><td>${chk('collapseOne',R.collapseOne)}</td></tr>
+  <tr><td>Brand: Agencies group</td><td>${chk('brandAg',R.brandAg)}</td></tr>
+  <tr><td>Person: Agencies group</td><td>${chk('personAg',R.personAg)}</td></tr></table>
+  <h3>4. Moving between views</h3><table class="rt">
+  <tr><td>Tapping a work in a Grid or List opens</td><td>${sel('caseTap',R.caseTap,[['network','Its network'],['case','Its case page']])}</td></tr></table>
+  <table class="moves">${[
+   ['Network','Tap a person, agency, brand or work','New network centred on it','fresh'],
+   ['Network','Open an award, method or extra fact','Same network grows','thread'],
+   ['Network','Tap a group header','Focus panel only','panel'],
+   ['Network','+ more on People or Work','Grid','jump'],
+   ['Network','+ more under an award','List','jump'],
+   ['Network','Full case','Case page','jump'],
+   ['Discovery','Tap a group','Grid of that group','jump'],
+   ['Grid or List','Tap a person or agency','Network','fresh'],
+   ['Grid or List','Tap a work',R.caseTap==='case'?'Case page':'Network','fresh'],
+   ['Anywhere','Back','Previous step, as you left it','back']].map(r=>`<tr class="${(lm===r[3]&&r[0].startsWith(viewName(stack[stack.length-2]||{v:'land'})||'—'))?'on':''}"><td>${r[0]}</td><td>${r[1]}</td><td><b>${r[2]}</b></td></tr>`).join('')}</table>
+  <p><button class="reset" data-a="reset">Reset to the session rules</button></p>`;
+}
+document.addEventListener('change',e=>{
+  const el=e.target;if(!el.closest('#nbody'))return;const id=el.id;
+  if(id.startsWith('f_'))R.first[id.slice(2)]=el.value;
+  else if(el.type==='checkbox')R[id]=el.checked;
+  else if(el.type==='number')R[id]=Math.max(+el.min||0,+el.value||0);
+  else R[id]=el.value;
+  if(id==='samples'){buildAll();for(const k in seen)delete seen[k];return rerun()}
+  if(id.startsWith('f_')||['scale','archive','techGroups'].includes(id))rerun();else{saveRules();render()}
+});
+function saveRules(){try{localStorage.setItem('vrs-rules6',JSON.stringify(R))}catch(e){}}
+let drag=null;
+document.addEventListener('pointerdown',e=>{const net=e.target.closest('.net');if(!net||e.target.closest('.n'))return;const scr=cur();if(scr.v!=='net'||!scr._base)return;drag={x:e.clientX,y:e.clientY,p:(scr.pan||[0,0]).slice(),w:net.querySelector('.world')};drag.w.style.transition='none';net.setPointerCapture(e.pointerId)});
+document.addEventListener('pointermove',e=>{if(!drag)return;const scr=cur();const dx=e.clientX-drag.x,dy=e.clientY-drag.y;scr.pan=[drag.p[0]+dx,drag.p[1]+dy];const [bx,by,sc]=scr._base;const tf=`translate(${bx+scr.pan[0]}px,${by+scr.pan[1]}px) scale(${sc})`;drag.w.style.transform=tf;scr._tf=tf});
+document.addEventListener('pointerup',()=>{drag=null});
+window.addEventListener('resize',()=>{clearTimeout(window._rt);window._rt=setTimeout(()=>{if(cur().v==='net')render()},120)});
+window.VRS={runSearch,stack:()=>stack,cur,render,R:()=>R,ready:()=>ALLW.length>0};
+fetch('archive.json').then(r=>r.json()).then(d=>{RAW=d;buildAll();render()}).catch(e=>{document.getElementById('screen').innerHTML='<p style="padding:40px">Could not load the case data.</p>'});
+}
+</script>
+
+</body></html>
