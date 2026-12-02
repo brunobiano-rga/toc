@@ -12980,10 +12980,8 @@ html body.oi #ixc{display:block}
       (function loop(now){if(my!==gen||!run)return;var t=(now-t0)/1000,P=[];
         nodes.forEach(function(n){var x=n.bx+Math.cos(t*.35+n.ph)*10,y=n.by+Math.sin(t*.3+n.ph)*8;n.x=x;n.y=y;put(n.d,x,y,n.w,n.h,n.d.style.opacity,5)});
         PT.forEach(function(p){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>1)p.vx*=-1;if(p.y<.12||p.y>.64)p.vy*=-1;var x=p.x*W,y=p.y*H;p.px=x;p.py=y;p.d.style.transform="translate("+x.toFixed(1)+"px,"+y.toFixed(1)+"px)"});
-        /* v427: far fewer lines: each point joins only its nearest neighbour, and only when it is close */
-        var pts=nodes.filter(function(n){return n.d.style.opacity!=="0"}).map(function(n){return [n.x,n.y]}).concat(PT.slice(0,30).map(function(p){return [p.px,p.py]})),L="",lim=Math.min(W,H)*.12,seen={};
-        for(var i=0;i<pts.length;i++){var bj=-1,bd=1e9;for(var j=0;j<pts.length;j++){if(j===i)continue;var dx=pts[i][0]-pts[j][0],dy=pts[i][1]-pts[j][1],dd=dx*dx+dy*dy;if(dd<bd){bd=dd;bj=j}}
-          bd=Math.sqrt(bd);var key=Math.min(i,bj)+"-"+Math.max(i,bj);if(bj>=0&&bd<lim&&!seen[key]){seen[key]=1;L+='<path style="opacity:'+(1-bd/lim).toFixed(2)+'" d="M'+pts[i][0].toFixed(1)+' '+pts[i][1].toFixed(1)+' L'+pts[bj][0].toFixed(1)+' '+pts[bj][1].toFixed(1)+'"/>'}}
+        var pts=nodes.filter(function(n){return n.d.style.opacity!=="0"}).map(function(n){return [n.x,n.y]}).concat(PT.map(function(p){return [p.px,p.py]})),L="",lim=Math.min(W,H)*.16;
+        for(var i=0;i<pts.length;i++)for(var j=i+1;j<pts.length;j++){var dx=pts[i][0]-pts[j][0],dy=pts[i][1]-pts[j][1],dd=Math.sqrt(dx*dx+dy*dy);if(dd<lim)L+='<path style="opacity:'+(1-dd/lim).toFixed(2)+'" d="M'+pts[i][0].toFixed(1)+' '+pts[i][1].toFixed(1)+' L'+pts[j][0].toFixed(1)+' '+pts[j][1].toFixed(1)+'"/>'}
         SVGN.innerHTML=L;raf=requestAnimationFrame(loop)})(performance.now())},1300)}
   function sphere(){var my=++gen;cancelAnimationFrame(raf);S.classList.remove("cv","sp","nw","pn","pl","nt");S.classList.add("gl");SVGN&&(SVGN.innerHTML="");
     var u=U(),R=Math.min(innerWidth,innerHeight)*.27,G=T.map(function(d,i){var y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),th=i*2.39996;return [Math.cos(th)*r,y,Math.sin(th)*r]}),A=0,V=.004,last=performance.now();
@@ -13053,7 +13051,7 @@ html body.oi #ixs.cv{background:#FFFFFF}
 #ixs.nw .lbl{opacity:1}
 </style><style>/* v422: the intro's three moments */
 #ixs .pt{position:absolute;left:-2px;top:-2px;width:4px;height:4px;border-radius:50%;background:#7A7A78;opacity:0;transition:opacity .8s ease;z-index:1;pointer-events:none}
-#ixs.pn .pt{opacity:.8}#ixs.pn .pt:nth-of-type(n+31){opacity:0}
+#ixs.pn .pt{opacity:.8}
 #ixs.pn svg.nl{opacity:1}#ixs svg.nl path{stroke:#9A9A98;stroke-width:.8}
 #ixs.sp .t{transition:transform 1.1s cubic-bezier(.34,1.45,.64,1),width 1.1s cubic-bezier(.34,1.45,.64,1),height 1.1s cubic-bezier(.34,1.45,.64,1),opacity .5s ease}
 #ixs.nt .t{transition:none!important}
@@ -13070,13 +13068,5 @@ html body #ixc .lk{margin-top:26px;font-size:15px}
 html:root body:not(#x) #agn .ins.icx h3{margin:22px 0 0!important;font-size:18px!important;line-height:1.2!important;font-weight:400!important;color:#121211!important}
 html:root body:not(#x) #agn .ins.icx .ih + h3{margin-top:24px!important}
 html:root body:not(#x) #agn .ins.icx p.ff{margin:10px 0 0!important;font-size:15px!important;line-height:1.45!important;color:#6A6A68!important}
-</style><style>/* v425: the tab under the search at half the width and 24px high */
-html body #ixtab{width:65px;height:24px;margin-left:-32.5px;border-radius:.75rem}
-html body #ixtab svg{width:10px;height:7px}
-html body #ixcat{top:calc(47% + 74px)}
-</style><style>/* v426: the chevron turns over while the ways in are open */
-html body #ixtab svg{transition:transform .25s ease}
-html body #ixtab[aria-expanded="true"] svg{transform:rotate(180deg)}
-@media (prefers-reduced-motion: reduce){html body #ixtab svg{transition:none}}
 </style></body>
 </html>
