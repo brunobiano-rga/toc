@@ -11281,9 +11281,9 @@ requestAnimationFrame(frame);
     /* a step that cannot be opened again on its own (a full case) opens the nearest step before it that can */
     var j=i;while(j>=0&&!S[j].go)j--;if(j<0)return;S=S.slice(0,j+1);try{(document.body.classList.contains("agn")&&S[j].op?S[j].op:S[j].go)()}catch(err){console.error(err)}});
   /* v508: in a network, back goes straight to the step before on the path, network to network with no stop at the home */
-  document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("#tbk");if(!t)return;var b=document.body.classList;if(!b.contains("agn"))return;tick();if(S.length<2)return;
+  window.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("#tbk");if(!t)return;var b=document.body.classList;if(!b.contains("agn")&&!b.contains("twr"))return;tick();if(S.length<2)return;
     var j=S.length-2;while(j>=0&&!S[j].go)j--;if(j<0)return;e.preventDefault();e.stopImmediatePropagation();hide(0);if(typeof userAct=="function")userAct();var x=S[j];S=S.slice(0,j+1);
-    try{if(x.op)x.op();else{b.add("navswap");x.go();setTimeout(function(){b.remove("navswap")},900)}}catch(err){console.error(err)}},true);
+    try{if(x.op&&b.contains("agn"))x.op();else{b.add("navswap");x.go();setTimeout(function(){b.remove("navswap")},900)}}catch(err){console.error(err)}},true);
   /* v314: the site stays light: the dark theme never applies (whatever the system's setting), and the network's tint is always a light tone */
   (function(){var R=document.documentElement;function keep(){if(R.getAttribute("data-theme")!=="light")R.setAttribute("data-theme","light")}keep();new MutationObserver(keep).observe(R,{attributes:true,attributeFilter:["data-theme"]});
     var m=document.querySelector('meta[name="color-scheme"]');if(!m){m=document.createElement("meta");m.name="color-scheme";document.head.appendChild(m)}m.content="light";
@@ -11895,7 +11895,7 @@ requestAnimationFrame(frame);
   (function wrapX(){if(!window.CXB||!CXB.show){setTimeout(wrapX,300);return}var o=CXB.show;CXB.show=function(s){if(window.CASE&&CASE[s]&&!document.body.classList.contains("full")&&!document.body.classList.contains("agfull")){window.CXCAP=null;window.CXPICK=null;if(openCase(s))return}return o.apply(this,arguments)}})();
   addEventListener("resize",function(){if(CUR)draw()});
   var FROMA=null;
-  function grid(label,list){if(!list||!list.length||!window.COLLS)return;FROMA={n:LAB,t:CUR&&CUR.type,s:CUR&&CUR.s};close();window.RVFE=label;COLLS.results(label,list.slice().sort(function(a,b){return (b.aw||0)-(a.aw||0)}))}
+  function grid(label,list){if(!list||!list.length)return;/* v513: a network's See all opens the results page, the same one as Film & Sound */if(window.TWR&&TWR.open){var L0=list.slice().sort(function(a,b){return (b.aw||0)-(a.aw||0)});FROMA={n:LAB,t:CUR&&CUR.type,s:CUR&&CUR.s};document.body.classList.add("navswap");try{TWR.open(String(label).replace(/ · (Work|Agencies' work)$/,""),L0)}finally{setTimeout(function(){document.body.classList.remove("navswap")},700)}return}if(!window.COLLS)return;FROMA={n:LAB,t:CUR&&CUR.type,s:CUR&&CUR.s};close();window.RVFE=label;COLLS.results(label,list.slice().sort(function(a,b){return (b.aw||0)-(a.aw||0)}))}
   A.addEventListener("click",function(e){var w=e.target.closest("[data-open]"),g=e.target.closest("[data-ag]"),pe=e.target.closest("[data-pe]"),tr=e.target.closest("[data-tier]");
     if(w){close();applyView({kind:"case",s:w.dataset.open});return}if(g){open(g.dataset.ag);return}
     if(pe&&CUR){var p=CUR.P[+pe.dataset.pe],P2=window.PEOPLE&&PEOPLE[p.n];grid(CUR.name+" · "+p.n,CUR.W.filter(function(c){return P2&&P2.roles&&P2.roles[c.s]}));return}
@@ -13551,7 +13551,9 @@ html:root body:not(#x):not(#y):not(#z):not(#w) #gzm .zt h2{font-size:clamp(64px,
 </style><style>/* v512: the results grid keeps the same margin on the right as on the left, at any width */
 html:root body:not(#x):not(#y):not(#z) #twr > .in{max-width:none!important;padding-right:115px!important;box-sizing:border-box!important}
 html:root body:not(#x):not(#y):not(#z) #twr .gcols{width:auto!important;max-width:none!important;margin-right:0!important}
-</style><style>/* v486: in the intro the logo is 15% smaller and lines up with the copy's left edge */
+</style><style>/* v513: the menu button is only a mark for now: no hover, no click */
+html:root body:not(#x):not(#y) button.mn{pointer-events:none!important;cursor:default!important;transition:none!important}
+</style><script>(function m(){var b=document.querySelectorAll("button.mn");if(!b.length){setTimeout(m,400);return}[].forEach.call(b,function(x){x.tabIndex=-1;x.setAttribute("aria-hidden","true");x.addEventListener("click",function(e){e.preventDefault();e.stopImmediatePropagation()},true)})})();</script><style>/* v486: in the intro the logo is 15% smaller and lines up with the copy's left edge */
 html:root body.oi:not(#x):not(#y):not(#z):not(#w) #tbl#tbl#tbl#tbl#tbl#tbl .mk{width:136px!important;height:105px!important}
 html:root body.oi:not(#x):not(#y):not(#z):not(#w) #tbl#tbl#tbl#tbl#tbl#tbl .mk img{width:136px!important}
 </style>
