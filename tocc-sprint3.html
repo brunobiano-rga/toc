@@ -1398,7 +1398,7 @@ function showSugg(t){
   var hits=match(t),words=t.trim().split(/\s+/).length,html="";SUG=[];
   if(S.scope){var sm=scopedMatch(t);if(sm.length){html+='<div class="g kick scoped">In '+esc(scopeName(S.scope))+'</div>';sm.forEach(function(a){var i=SUG.length;SUG.push({act:a});html+='<button data-s="'+i+'"><span class="tag'+(a.ai?" ai":"")+'">Ask</span><span class="l">'+esc(a.label)+'</span><small></small></button>'});}}
   var scopedHead=html.length>0;
-  var asBrief=words>=3||(!hits.length&&t.trim().length>3&&S.aiOn&&briefAnalyze(t).cases.length>0);
+  var asBrief=false;/* v502: the old "Read by the AI lens" brief row is gone */
   if(asBrief||hits.length)html+='<div class="g kick">'+(scopedHead?"Results in the whole year":"Results")+'</div>';
   if(asBrief){SUG.push({brief:1,label:t});html+='<button data-s="'+(SUG.length-1)+'"><span class="tag ai">Brief</span><span class="l">“'+esc(t)+'”</span><small>'+(S.aiOn?"Read by the AI lens":"Needs the AI lens")+'</small></button>'}
   var lastT="";
@@ -12638,7 +12638,7 @@ html:root body:not(#ag4) #oi .l1,html:root body:not(#ag4) #oi .l1 *{font-family:
     d.innerHTML=IT.map(function(x,i){return '<button type="button" role="option" data-dm="'+i+'"><span class="l">'+E(x[0])+'</span><span class="tag">'+E(x[1])+'</span></button>'}).join("");return d}
   function filmSound(){var L=CASES.filter(function(c){return (c.ds||[]).some(function(x){return FS.indexOf(String(x).replace(/ \/ .*/,"").trim().toLowerCase())>=0})}).sort(function(a,b){return (b.aw||0)-(a.aw||0)});
     return window.TWR&&TWR.open("Film & Sound",L)}
-  function run(i){var q=document.getElementById("q"),sg=document.getElementById("sugg");document.body.classList.remove("sgd");
+  function run(i){var q=document.getElementById("q"),sg=document.getElementById("sugg");document.body.classList.remove("sgd");/* v502: a chosen path closes the list at once */if(sg){sg.hidden=true;document.body.classList.add("sgpick");setTimeout(function(){document.body.classList.remove("sgpick")},1800)}
     if(IT[i][0]=="Film & Sound"){var b=document.body.classList;if(sg)sg.hidden=true;try{if(typeof setIntro=="function"&&b.contains("intro"))setIntro(false)}catch(e){}if(b.contains("oi")){b.remove("oi");if(!b.contains("hgo"))b.add("hgo")}filmSound();return}
     q.value=IT[i][0];q.dispatchEvent(new Event("input",{bubbles:true}));
     setTimeout(function(){q.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",code:"Enter",keyCode:13,which:13,bubbles:true,cancelable:true}))},60)}
@@ -13533,6 +13533,13 @@ html:root body.ixl.ixs:not(#x):not(#y):not(#z) #ixcat{transition:opacity .6s eas
 html:root body:not(#x):not(#y):not(#z) #ixcat button{height:36px!important;padding:0 16px!important;border:0!important;border-radius:1.125rem!important;background:#717170!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:#FFFFFF!important;font-size:14px!important;box-shadow:none!important;transition:background .15s ease!important}
 html:root body:not(#x):not(#y):not(#z) #ixcat button:is(:hover,:focus-visible,[aria-pressed="true"]){background:#121211!important}
 html:root body:not(#x):not(#y):not(#z) #ixcat button[data-ix="5"]{display:none!important}
+</style><style>/* v501: an open search list sits over the filter pills */
+html:root body:not(#x):not(#y):not(#z):has(#sugg:not([hidden])) #dock{z-index:70!important}
+</style><style>/* v502: while a chosen path opens, the list stays shut */
+html:root body.sgpick:not(#x) #sugg{display:none!important}
+/* v502: only the current lists show: the demo paths and the matches; the old suggestion rows never do */
+html:root body:not(#x):not(#y) #sugg .sgl > :not(#sgdemo):not(#sgac){display:none!important}
+html:root body:not(#x):not(#y):not(:has(#sugg #sgdemo, #sugg #sgac > *)) #sugg{display:none!important}
 </style><style>/* v486: in the intro the logo is 15% smaller and lines up with the copy's left edge */
 html:root body.oi:not(#x):not(#y):not(#z):not(#w) #tbl#tbl#tbl#tbl#tbl#tbl .mk{width:136px!important;height:105px!important}
 html:root body.oi:not(#x):not(#y):not(#z):not(#w) #tbl#tbl#tbl#tbl#tbl#tbl .mk img{width:136px!important}
