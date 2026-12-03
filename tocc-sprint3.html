@@ -10982,6 +10982,7 @@ requestAnimationFrame(frame);
     mine.forEach(function(x){x.el.style.visibility="hidden"});
     /* v349: the titles do not move; the layers do the change (the first one only fades in with the zoom) */var zt=ZM.querySelector(".zs .zt");try{zt.animate([{opacity:0},{opacity:1}],{duration:500,delay:600,fill:"backwards"})}catch(e){}
     ZM.classList.add("on");setTimeout(function(){if(ZOOM){ZOOM.live=true;ZOOM.t=performance.now();ZOOM.raf=requestAnimationFrame(tick)}},1150)}
+  window.GZ=function(){return ZOOM};
   /* where everything is for the scroll S */
   function layout(){var Z=ZOOM,H=innerHeight,S=Z.S;
     /* the next group is laid below the last line, as the scroll approaches it */
@@ -13053,7 +13054,7 @@ html body.oi #ixc{display:block}
 
   /* the copy, the ways in, Surprise me */
   var C=document.createElement("section");C.id="ixc";C.setAttribute("aria-label","The Annual");
-  C.innerHTML='<h1><span class="a">Put great</span><span class="b">work to work<i>.</i></span></h1><p class="ds">Explore every winner from all 28 Shows of One Club. See why it won and how it was made, then apply what you learn to your next brief.</p><div class="lk"><button type="button" data-a="canvas">Explore the canvas</button><span aria-hidden="true">·</span><button type="button" data-a="new">New in The One Club?</button></div>';
+  C.innerHTML='<h1><span class="a">The One Club.</span><span class="b">Put the great</span><span class="b">work to work.</span></h1><p class="ds">Explore every winner from all 26 shows of One Club awards. See why it won and how it was made, then apply what you learn to your next brief.</p><div class="lk"><button type="button" data-a="canvas">Explore the canvas</button><span aria-hidden="true">·</span><button type="button" data-a="new">New in The One Club?</button></div>';
   document.body.appendChild(C);
   C.addEventListener("click",function(e){var b=e.target.closest("button[data-a]");if(!b)return;var t=document.querySelector('#hlinks [data-a="'+b.dataset.a+'"]');if(t)t.click()});
 })();
@@ -13439,10 +13440,10 @@ html:root body:not(#x):not(#y):not(#z) #gzm .zt .zg:hover{background:#CFCFCF!imp
 <script>(function(){var L=document.createElement("div");L.className="g-lgd";L.setAttribute("aria-live","polite");document.body.appendChild(L);
   function E(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function upd(){var b=document.body.classList,on=(b.contains("glb")||b.contains("clu"))&&window.GLOBE&&GLOBE.level;if(!on){L.classList.remove("on");return}
-    var pgs=[].filter.call(document.querySelectorAll(".g-pg"),function(p){return p.getBoundingClientRect().width>0}),pg=pgs[pgs.length-1];if(!pg){L.classList.remove("on");return}
+    var pgs=[].filter.call(document.querySelectorAll(".g-pg"),function(p){return p.getBoundingClientRect().width>0}),pg=pgs[pgs.length-1];if(!pg){L.classList.remove("on");return}/* v494: the legend only while the pager is in use */if(!(pg.matches(":hover")||pg.contains(document.activeElement))){L.classList.remove("on");return}
     var cur=pg.querySelector('[aria-current="true"]')||pg.querySelector("button"),r=0,names=[];try{names=GLOBE.level(r)||[]}catch(e){}if(!names.length){L.classList.remove("on");return}
     var html=names.slice(0,4).map(E).join('<i>\u2022</i>');if(L.innerHTML!==html)L.innerHTML=html;var pr=pg.getBoundingClientRect(),cr=cur.getBoundingClientRect();var top=cr.top+cr.height/2-16,hd=document.querySelector("#glb .g-h p")||document.querySelector("#glb .g-h");if(hd&&b.contains("glb")&&!document.querySelector("#gzm.on")){var hr=hd.getBoundingClientRect();if(top<hr.bottom+16)top=hr.bottom+16}L.style.left=(pr.right+14)+"px";L.style.top=top+"px";L.classList.add("on")}
-  setInterval(upd,300);addEventListener("resize",upd)})();</script>
+  setInterval(upd,300);addEventListener("resize",upd);document.addEventListener("pointerover",function(e){if(e.target.closest&&e.target.closest(".g-pg"))upd()});document.addEventListener("pointerout",function(e){if(e.target.closest&&e.target.closest(".g-pg"))setTimeout(upd,0)});document.addEventListener("focusin",upd);document.addEventListener("focusout",function(){setTimeout(upd,0)})})();</script>
 <script>/* v479: a group's "See all as a grid" opens the results page in the current design, with no filters */
 (function(){function tally(L,f){var d={};L.forEach(function(c){f(c).forEach(function(x){d[x]=(d[x]||0)+1})});return Object.keys(d).sort(function(a,b){return d[b]-d[a]})[0]}
   document.addEventListener("click",function(e){var g=e.target.closest&&e.target.closest("#gzm .zg");if(!g||!window.TWR)return;var zs=g.closest(".zs"),h=zs&&zs.querySelector("h2");if(!zs||!h)return;
@@ -13500,10 +13501,27 @@ html:root body:not(#x):not(#y):not(#z):not(#w):not(#v) .g-pg button.act{width:20
 html:root body:not(#x):not(#y):not(#z):not(#w):not(#v) .g-pg button:not(.act):hover,html:root body:not(#x):not(#y):not(#z):not(#w):not(#v) .g-pg button:not(.act):focus-visible{width:32px!important;height:32px!important;border-radius:.25rem!important;background:#B3B3B3!important;color:#4A4A4A!important;font:400 15px/32px "CIRB","Helvetica Neue",Helvetica,Arial,sans-serif!important;text-align:center!important;outline:none}
 </style>
 <script>(function(){var t0=performance.now(),last=-1,DUR=6500;
-  (function tick(now){requestAnimationFrame(tick);var a=document.querySelector(".g-pg button.act");if(!a)return;var z=+a.dataset.z;if(z!==last){last=z;t0=now}var p=Math.min(1,(now-t0)/DUR);a.style.setProperty("--rp",p.toFixed(3));
+  (function tick(now){requestAnimationFrame(tick);var a=document.querySelector(".g-pg button.act");/* v495: the timeline starts again whenever the pager (re)appears */if(!a||!a.offsetParent){last=-1;return}var z=+a.dataset.z;if(z!==last||a!==window.__pgA){last=z;t0=now;window.__pgA=a}var p=Math.min(1,(now-t0)/DUR);/* v494: in a group the ring runs with the scroll through its works and starts again with the next group */var Z=z===1&&window.GZ&&GZ(),cs=Z&&Z.curSec;if(cs&&cs.next>cs.start)p=Math.max(0,Math.min(1,(Z.S-cs.start)/(cs.next-cs.start)));a.style.setProperty("--rp",p.toFixed(3));
     /* the overview's time runs out: zoom into a group */
     if(p>=1&&z===0&&document.body.classList.contains("glb")&&!document.querySelector("#gzm.on")&&!document.querySelector(".g-pg:hover")){last=-1;var t=document.querySelector("#glb .g-tag");if(t)t.click()}})(performance.now())})();</script>
-<style>/* v486: in the intro the logo is 15% smaller and lines up with the copy's left edge */
+<style>/* v495: the zoom pager redefined: fixed slots so hover and the timeline never move anything; dots, the active level a ring
+   that fills from its top, hover a grey square with the number */
+html:root body:not(#x):not(#y):not(#z):not(#w):not(#v):not(#u):not(#t) .g-pg{box-sizing:border-box!important;width:48px!important;height:auto!important;padding:11px 9px!important;gap:7px!important;border-radius:1.5rem!important;background:#D9D9D9!important;display:flex!important;flex-direction:column!important;align-items:center!important}
+html:root body:not(#x):not(#y):not(#z):not(#w):not(#v):not(#u):not(#t) .g-pg button{position:relative!important;flex:0 0 30px!important;width:30px!important;height:30px!important;min-width:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:.25rem!important;background:transparent!important;color:transparent!important;font:400 15px/30px "CIRB","Helvetica Neue",Helvetica,Arial,sans-serif!important;text-align:center!important;-webkit-mask:none!important;mask:none!important;box-shadow:none!important;outline:none;transition:none!important;cursor:pointer}
+html:root body:not(#x):not(#y):not(#z):not(#w):not(#v):not(#u):not(#t) .g-pg button i{display:none!important}
+html:root body:not(#x):not(#y):not(#z):not(#w):not(#v):not(#u):not(#t) .g-pg button::before{content:""!important;display:block!important;position:absolute!important;inset:auto!important;left:50%!important;top:50%!important;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#575757;opacity:1!important;transition:none!important}
+html:root body:not(#x):not(#y):not(#z):not(#w):not(#v):not(#u):not(#t) .g-pg button.act::before{width:16px;height:16px;margin:-8px 0 0 -8px;background:conic-gradient(#575757 calc(var(--rp,0)*1turn),#B8B8B8 0);-webkit-mask:radial-gradient(circle,transparent 5.6px,#000 6.1px);mask:radial-gradient(circle,transparent 5.6px,#000 6.1px)}
+html:root body:not(#x):not(#y):not(#z):not(#w):not(#v):not(#u):not(#t) .g-pg button:hover,html:root body:not(#x):not(#y):not(#z):not(#w):not(#v):not(#u):not(#t) .g-pg button:focus-visible{background:#B8B8B8!important;color:#575757!important}
+html:root body:not(#x):not(#y):not(#z):not(#w):not(#v):not(#u):not(#t) .g-pg button:hover::before,html:root body:not(#x):not(#y):not(#z):not(#w):not(#v):not(#u):not(#t) .g-pg button:focus-visible::before{display:none!important}
+</style><style>/* v496: the intro copy as designed: Circular Bold headline, black then warm grey; Circular Book descriptor in grey */
+@font-face{font-family:"CIRBD";font-weight:700;font-style:normal;src:local("Circular Std Bold"),local("CircularStd-Bold"),local("Circular Bold"),local("CircularStd Bold")}
+html:root body:not(#x):not(#y) #ixc h1{font-family:"CIRBD","AGH","Helvetica Neue",Helvetica,Arial,sans-serif!important;font-weight:700!important;font-size:clamp(46px,4.4vw,64px)!important;line-height:.96!important;letter-spacing:-.045em!important}
+html:root body:not(#x):not(#y) #ixc h1 .a{color:#000000!important}
+html:root body:not(#x):not(#y) #ixc h1 .b{color:#8A877D!important}
+html:root body:not(#x):not(#y) #ixc .ds{margin-top:22px!important;max-width:600px!important;font-family:"CIRB","Helvetica Neue",Helvetica,Arial,sans-serif!important;font-weight:400!important;font-size:clamp(19px,1.65vw,24px)!important;line-height:1.2!important;letter-spacing:-.03em!important;color:#8D8D8D!important}
+html:root body:not(#x):not(#y) #ixc .lk{margin-top:24px!important;font-size:15px!important}
+html:root body:not(#x):not(#y) #ixc .lk button{color:#151515!important}
+</style><style>/* v486: in the intro the logo is 15% smaller and lines up with the copy's left edge */
 html:root body.oi:not(#x):not(#y):not(#z):not(#w) #tbl#tbl#tbl#tbl#tbl#tbl .mk{width:136px!important;height:105px!important}
 html:root body.oi:not(#x):not(#y):not(#z):not(#w) #tbl#tbl#tbl#tbl#tbl#tbl .mk img{width:136px!important}
 </style>
