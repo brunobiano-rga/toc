@@ -13527,7 +13527,9 @@ html:root body:not(#x):not(#y) #ixc .lk button{color:#151515!important}
 </style><style>/* v498: the category pills under the intro search, as designed: solid grey, white type, black on hover; shown unless the list is open */
 html:root body.oi:not(#x):not(#y):not(#z) #ixcat{display:flex!important;opacity:1!important;pointer-events:auto!important;gap:4px!important;transform:translate(-50%,0)!important}
 html:root body.oi:not(#x):not(#y):not(#z):has(#sugg:not([hidden]) #sgdemo, #sugg:not([hidden]) #sgac:not(:empty)) #ixcat{opacity:0!important;pointer-events:none!important}
-html:root body.ixl:not(.ixc):not(#x):not(#y):not(#z) #ixcat{opacity:0!important}
+/* v500: the pills come in with the search bar, never before it */
+html:root.ld body.oi:not(#x):not(#y):not(#z) #ixcat,html:root.ixw body.oi:not(#x):not(#y):not(#z) #ixcat,html:root body.ixl:not(.ixs):not(#x):not(#y):not(#z) #ixcat{opacity:0!important;transition:none!important}
+html:root body.ixl.ixs:not(#x):not(#y):not(#z) #ixcat{transition:opacity .6s ease .2s,translate .7s cubic-bezier(.2,.8,.2,1) .2s!important;translate:0 0!important}
 html:root body:not(#x):not(#y):not(#z) #ixcat button{height:36px!important;padding:0 16px!important;border:0!important;border-radius:1.125rem!important;background:#717170!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:#FFFFFF!important;font-size:14px!important;box-shadow:none!important;transition:background .15s ease!important}
 html:root body:not(#x):not(#y):not(#z) #ixcat button:is(:hover,:focus-visible,[aria-pressed="true"]){background:#121211!important}
 html:root body:not(#x):not(#y):not(#z) #ixcat button[data-ix="5"]{display:none!important}
