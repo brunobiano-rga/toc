@@ -2,12 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style id="boot">/* v429: nothing shows until every layer of the prototype has run, so no earlier view flashes while it loads */
-html.ld body > *{opacity:0!important;transition:none!important}html.ld body{background:#F0F0F0}
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style id="boot">body:not(.agn) #pth{display:none!important}#panel,#ptog{display:none!important}html.ixw body > :not(#ixs):not(#ixl){opacity:0!important}html.ixw body{background:#FFFFFF}#cltg{display:none!important}/* v429: nothing shows until every layer of the prototype has run, so no earlier view flashes while it loads */
+html.ld body > *{opacity:0!important;transition:none!important}html.ld body{background:#FFFFFF}
 html.ldo body > *{transition:opacity .35s ease}</style>
 <script>(function(){var d=document.documentElement;d.classList.add("ld");
   /* each version starts clean: what an earlier version left in this browser (saved views, paths, choices) is cleared once */
   try{var m=/_(\d+)\.html/.exec(location.pathname),v=m?m[1]:"0";if(localStorage.getItem("tocc-ver")!==v){localStorage.clear();sessionStorage.clear();localStorage.setItem("tocc-ver",v)}}catch(e){}
+  if(!/[#&](still|frame)=/.test(location.hash)&&!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("ixw");setTimeout(function(){d.classList.remove("ixw")},9000);
   function show(){if(!d.classList.contains("ld"))return;d.classList.add("ldo");requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.remove("ld")})})}
   addEventListener("load",function(){var go=function(){setTimeout(show,250)};if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go,go);else go()});setTimeout(show,4000)})();</script>
 <meta name="robots" content="noindex,nofollow">
@@ -10081,7 +10082,7 @@ requestAnimationFrame(frame);
     return {AT:AT,AB:AB,cy:cy}}
   function render(){if(MODE=="isl"){renderIsl();return}var L=CUR.list,n=L.length,td=tally(L,disc)[0],ts=tally(L,function(c){return c.sector?[c.sector]:[]})[0],g=L.filter(function(c){var f=CASE[c.s]||c;return (f.awl||[]).some(function(a){return /^(Gold|Best of|Black|Grand)/.test(a[0])})}).length;
     var G=groupsOf(),W=innerWidth,H=innerHeight;
-    var h='<svg class="ln" aria-hidden="true"></svg><div class="hd"><div class="k">'+n+' results for</div><h1>'+E(CUR.label)+',<br>felt across<br>'+n+' work'+(n==1?'':'s')+'</h1><p>'+(td?'It shows up most often in '+E(td[0].toLowerCase())+' ('+td[1].length+' of '+n+')':'')+(ts?' and for '+E(ts[0])+' brands':'')+'. '+g+' won Gold or better.</p></div><div class="lt" role="status"></div>';
+    var h='<svg class="ln" aria-hidden="true"></svg><div class="hd"><div class="k">'+n+' results for</div><h1>'+E(CUR.label)+',<br>felt across<br>'+n+' work'+(n==1?'':'s')+'</h1><p>'+(td||ts?'Most common in '+(td?E(td[0].toLowerCase()):'')+(ts?(td?' and ':'')+E(ts[0].toLowerCase())+' brands':'')+'. ':'')+g+' of the '+n+' won Gold or better.</p></div><div class="lt" role="status"></div>';
     G.forEach(function(gr,i){var cs=gr[1].slice().sort(function(a,b){return (b.aw||0)-(a.aw||0)}),w=tally(cs,disc).slice(0,2).map(function(x){return x[0]});
       h+='<button type="button" class="gc" data-g="'+i+'" style="transition-delay:'+(i*40)+'ms" aria-label="'+E(gr[0])+', '+cs.length+' works"><span class="ib" aria-hidden="true">'+collage(cs,CUR.label+gr[0])+'</span><span class="tb"><span class="t"><b>'+E(gr[0])+'</b><span>'+cs.length+'</span></span><span class="w">'+w.map(function(x){return '<span>'+E(x)+'</span>'}).join("")+'</span></span></button>'});
     C.innerHTML=h;C._g=G;
@@ -10165,7 +10166,7 @@ requestAnimationFrame(frame);
   function renderIsl(){cancelAnimationFrame(RAF);NODES=[];LINKS=[];var L=FILT||CUR.list,n=L.length,td=tally(L,disc)[0],ts=tally(L,function(c){return c.sector?[c.sector]:[]})[0],g=L.filter(function(c){var f=CASE[c.s]||c;return (f.awl||[]).some(function(a){return /^(Gold|Best of|Black|Grand)/.test(a[0])})}).length;
     var W=innerWidth,H=innerHeight,k=Math.max(.7,Math.min(W/1440,H/900,1.25)),cx=W/2,cy=Math.min(H-170,480*k+(H-900*k)*.35),RK=ranks(L);if(RANK>=RK)RANK=0;ISL=islands(L);
     var T={w:141*k,h:125*k},tx=cx,ty=cy,TL=tx-T.w/2,TT=ty-T.h/2,V=[[TL+70.5*T.w/141,TT+14*T.h/125],[TL+9*T.w/141,TT+113*T.h/125],[TL+132*T.w/141,TT+113*T.h/125]]   /* v276: the lines run into the triangle's own corners, under it */,P=[[cx,cy-241*k],[cx-226*k,cy+140*k],[cx+230*k,cy+140*k]];
-    var h='<div class="isl-h" style="--it:'+Math.round(184*Math.min(1,H/900))+'px"><div class="k">'+n+' result'+(n==1?'':'s')+' for</div><h1>'+E(CUR.label)+(CUR.sub?',<br>'+E(CUR.sub):',<br>Felt across<br>'+n+' work'+(n==1?'':'s'))+'</h1><p>'+(td?'It shows up most often in '+E(td[0].toLowerCase())+' ('+td[1].length+' of '+n+')':'')+(ts?' and for '+E(ts[0])+' brands':'')+'. '+g+' won Gold or better.</p></div>';
+    var h='<div class="isl-h" style="--it:'+Math.round(184*Math.min(1,H/900))+'px"><div class="k">'+n+' result'+(n==1?'':'s')+' for</div><h1>'+E(CUR.label)+(CUR.sub?',<br>'+E(CUR.sub):',<br>Felt across<br>'+n+' work'+(n==1?'':'s'))+'</h1><p>'+(td||ts?'Most common in '+(td?E(td[0].toLowerCase()):'')+(ts?(td?' and ':'')+E(ts[0].toLowerCase())+' brands':'')+'. ':'')+g+' of the '+n+' won Gold or better.</p></div>';
     h+='<svg class="isl-l" aria-hidden="true">'+ISL.map(function(s,i){var v=V[i],p=P[i];return '<line x1="'+v[0].toFixed(1)+'" y1="'+v[1].toFixed(1)+'" x2="'+p[0].toFixed(1)+'" y2="'+p[1].toFixed(1)+'"/>'}).join("")+'</svg>';
     h+='<div class="isl-t" style="left:'+(tx-T.w/2)+'px;top:'+(ty-T.h/2)+'px;width:'+T.w+'px;height:'+T.h+'px;--tb:'+Math.round(40*k)+'px" aria-hidden="true"><svg viewBox="0 0 141 125" preserveAspectRatio="none"><path d="M70.5 14 L132 113 L9 113 Z" fill="#000" stroke="#000" stroke-width="24" stroke-linejoin="round"/></svg><span>'+E(CUR.label)+'</span></div>';
     ISL.forEach(function(s,i){var p=P[i],cs=s.cases,imgs=[];for(var j=0;j<8&&cs.length;j++)imgs.push(cs[j%cs.length]);
@@ -10565,14 +10566,17 @@ requestAnimationFrame(frame);
     return {list:L,ag:Object.keys(A).map(function(k){return A[k]}).filter(function(o){return o.p>0}).sort(function(a,b){return b.p-a.p||b.cases.length-a.cases.length})}}
   var CUR=null,SHOWN=20,OPEN2={};
   function draw(){var D=CUR.d,ag=D.ag,sh=SHN[CUR.show]||CUR.show,gold=D.list.reduce(function(t,c){return t+((CASE[c.s]||c).awl||[]).filter(function(a){return /^(Gold|Best of|Black)/.test(a[0])}).length},0);
-    var h='<header class="hd"><div class="k">'+ag.length+' results for</div><h1>'+E(CUR.label)+',<br>who won the most.</h1><p>'+ag.length+' '+(CUR.by=="country"?"countries":"agencies")+' ranked by points across '+D.list.length+' awarded works at '+E(sh)+' in this archive'+(CUR.by=="country"?" (the country of each lead agency)":"")+': Best of 12, Gold 7, Silver 5, Bronze 3, Merit 1. '+gold+' awards were Gold or better.</p></header><ol>';
+    /* v477: the ranking header as designed */var h='<header class="hd"><div class="k">Ranking</div><h1>'+E(CUR.label)+'</h1><p>'+ag.length+' '+(CUR.by=="country"?"countries":"agencies")+' ranked by points across '+D.list.length+' awarded works. '+(CUR.by=="country"?"Each work counts for its lead agency\u2019s country.":"Each work counts for every agency credited on it.")+'</p></header><ol>';
     ag.slice(0,SHOWN).forEach(function(o,i){var cs=o.cases.slice().sort(function(a,b){return (b.aw||0)-(a.aw||0)}),ds=Object.keys(o.ds).sort(function(a,b){return o.ds[b]-o.ds[a]}).slice(0,3),
         ord=["Best of","Gold","Silver","Bronze","Merit"],pl=ord.filter(function(k){return o.lv[k]}).map(function(k){return o.lv[k]+" "+k});
       /* v295: one line per place, after the reference: the place, then name / works and kinds / points / award pills, then four works and a black tile with the rest */
       var tp=pl,more=0,rest=cs.length-4,OPN=OPEN2[i];
       h+='<li'+(OPN?' class="op"':'')+'><span class="n" aria-label="Place '+(i+1)+'">'+String(i+1).padStart(2,"0")+'</span><div class="if"><h2>'+E(o.name)+'</h2><p class="ds">'+cs.length+' work'+(cs.length==1?'':'s')+' • '+E(ds.join(", ")||"Work")+'</p><p class="ds">'+o.p+' pts</p><div class="ap">'+tp.map(function(x){return '<span>'+E(x)+'</span>'}).join("")+(more>0?'<span>+'+more+'</span>':'')+'</div></div>'+
         '<div class="th'+(OPN?' op':'')+'">'+cs.map(function(c,ci){return '<button type="button" class="tw'+(ci>=4?' xt':'')+'" data-s="'+c.s+'" aria-label="'+E(c.t)+'"><img alt="" loading="lazy" src="'+E(pic(c))+'" onerror="this.parentNode.remove()"></button>'}).join("")+(rest>0?'<button type="button" class="sm" data-o="'+i+'" aria-expanded="'+!!OPN+'" aria-label="'+(OPN?'Show fewer works':'See all '+cs.length+' works')+'"><b>'+(OPN?'−':'+'+rest)+'</b><span>'+(OPN?'See less':'See more')+'</span></button>':'')+'</div>'+(OPN?'<button type="button" class="gr" data-v="'+i+'">Open all '+cs.length+' as a grid</button>':'')+'</li>'});
-    h+='</ol>'+(ag.length>SHOWN?'<button type="button" class="more" data-more>Show the next '+Math.min(20,ag.length-SHOWN)+'</button>':'');R.innerHTML=h}
+    h+='</ol>';var st=R.scrollTop;R.innerHTML=h;R.scrollTop=st}
+  /* v478: no "Show the next" button; the list keeps going as you scroll */
+  (function(){var busy=false;function more(){if(!CUR||busy)return;if(R.scrollTop+R.clientHeight>R.scrollHeight-600&&CUR.d.ag.length>SHOWN){busy=true;SHOWN+=20;draw();setTimeout(function(){busy=false;more()},60)}}
+    R.addEventListener("scroll",function(){requestAnimationFrame(more)},{passive:true});addEventListener("wheel",function(){if(document.body.classList.contains("rk"))requestAnimationFrame(more)},{passive:true})})();
   function nav(){[].forEach.call(R.querySelectorAll(".cr"),function(cr){var th=cr.querySelector(".th"),ov=th.scrollWidth>th.clientWidth+2;cr.classList.toggle("ov",ov);if(!ov)return;
     var m=th.scrollWidth-th.clientWidth,x=Math.abs(th.scrollLeft);cr.querySelector(".nx").disabled=x>=m-2;cr.querySelector(".pv").disabled=x<=2;if(!th._h){th._h=1;th.addEventListener("scroll",function(){nav()},{passive:true})}})}
   addEventListener("resize",function(){if(CUR)nav()});
@@ -10618,7 +10622,7 @@ requestAnimationFrame(frame);
   function state(){var b=document.body.classList;if(b.contains("cgs")||b.contains("full"))return null;
     if(b.contains("dsc")&&window.DSC&&DSC.on())return {k:DSC.kind().toLowerCase(),v:DSC.label(),x:function(){DSC.close();if(typeof resetAll=="function")resetAll()}};
     if(b.contains("agn")&&window.AGN&&AGN.on())return {k:AGN.type()=="pe"?"person":"agency",v:AGN.label(),x:function(){AGN.close();if(typeof resetAll=="function")resetAll()}};
-    if(b.contains("rk")){var q=document.querySelector("#rk .hd h1");return {k:"ranking",v:q?q.textContent.replace(/,\s*who won the most\.?$/,""):"Ranking",x:function(){if(window.RANK)RANK.close(true)}}}
+    if(b.contains("rk")){var q=document.querySelector("#rk .hd h1");return {k:"ranking",v:q?q.textContent:"Ranking",x:function(){if(window.RANK)RANK.close(true)}}}
     if(b.contains("clu")&&window.CLU&&CLU.info){var i=CLU.info();if(i)return {k:/^o:/.test(i.id)?"tone":/^h:/.test(i.id)?"theme":/^w:/.test(i.id)?"type of work":"feeling",v:i.label,x:function(){CLU.close();if(typeof resetAll=="function")resetAll()}}}
     if(b.contains("cx")&&window.CXB&&CXB.context){var c=CXB.context();if(c&&c.s&&CASE[c.s])return {k:"network",v:CASE[c.s].t,x:function(){if(typeof resetAll=="function")resetAll()}}}
     return null}
@@ -10777,7 +10781,7 @@ requestAnimationFrame(frame);
   function tallies(){if(MODE=="pst")return pstT();LVK=null;if(V&&/^m:/.test(V.id||""))return tecT();var m={},kd={};SET.forEach(function(c){[["theme","Theme"],["tone","Tone"]].forEach(function(t){nbL("c:"+c.s,t[0]).forEach(function(x){if(x.id==V.id||x.label==LABEL)return;var n=x.label;kd[n]=kd[n]||t[1];(m[n]=m[n]||[]).push(c)})})});
     var F=Object.keys(m).map(function(n){var cs=m[n].filter(function(c,i,a){return a.indexOf(c)==i}),r=cs.filter(function(c){return RSET[c.s]}).length;return {kind:kd[n],name:n,cases:cs.sort(function(a,b){return (RSET[b.s]?1:0)-(RSET[a.s]?1:0)||(b.aw||0)-(a.aw||0)}),r:r}})
       .filter(function(g){return g.cases.length>=2}).sort(function(a,b){return (b.r*3+b.cases.length)-(a.r*3+a.cases.length)}).slice(0,24);
-    var T=[[],[],[]];F.forEach(function(g,i){T[i%3].push(g)});var n=Math.floor(F.length/3);return T.map(function(t){return t.slice(0,Math.max(1,n))})}
+    var T=[[],[],[],[]];F.forEach(function(g,i){T[i%4].push(g)});var n=Math.floor(F.length/4);return T.map(function(t){return t.slice(0,Math.max(1,n))})}
   /* v372: a technique is answered by what its works have in common, one kind of relation per level: their themes, their tones,
      their methods, their types of work, the agencies and the people behind them; three of each, the most shared first */
   var LVK=null;
@@ -10786,11 +10790,11 @@ requestAnimationFrame(frame);
       ["Methods","Method",function(c){return nbL("c:"+c.s,"method").map(function(x){return x.label})}],
       ["Types of work","Type of work",function(c){return (c.ds||[]).map(function(d){return String(d).replace(/ \/ .*/,"").trim()}).filter(function(d){return d&&!/^Best of|Pencil|Brand-Side|In-House/.test(d)})}],
       ["Agencies","Agency",function(c){return (c.ag||[]).map(function(a){return base(a[0])}).concat((c.co||[]).map(base))}],["People","Person",function(c){return nbL("c:"+c.s,"person").map(function(x){return x.label})}]];
-    var cols=[[],[],[]];LVK=[];
+    var cols=[[],[],[],[]];LVK=[];
     K.forEach(function(k){var m={};RES.forEach(function(c){U(k[2](c)).forEach(function(a){if(a==LABEL)return;m[a]=(m[a]||0)+1})});
       var gs=Object.keys(m).map(function(a){var cs=CASES.filter(function(c){return k[2](c).indexOf(a)>=0});return {kind:k[1],name:a,share:m[a],cases:cs.sort(function(x,y){return (RSET[y.s]?1:0)-(RSET[x.s]?1:0)||(y.aw||0)-(x.aw||0)}),r:cs.length}})
-        .filter(function(g){return g.cases.length>=2}).sort(function(a,b){return b.share-a.share||b.cases.length-a.cases.length}).slice(0,3);
-      if(gs.length<2)return;LVK.push(k[0]);for(var j=0;j<3;j++)cols[j].push(gs[j]||null)});
+        .filter(function(g){return g.cases.length>=2}).sort(function(a,b){return b.share-a.share||b.cases.length-a.cases.length}).slice(0,4);
+      if(gs.length<2)return;LVK.push(k[0]);for(var j=0;j<4;j++)cols[j].push(gs[j]||null)});
     return cols}
   var TIERS=[["Best of",/^(Best of|Black|Grand|Pencil)/i],["Gold",/^Gold/i],["Silver",/^Silver/i],["Bronze",/^Bronze/i],["Merit",/^Merit/i]];
   function pstT(){var by=function(kind,f){var m={};SET.forEach(function(c){f(c).forEach(function(x){if(x)(m[x]=m[x]||[]).push(c)})});
@@ -10824,10 +10828,10 @@ requestAnimationFrame(frame);
 
   /* ---------- the groups that gather out of the field ---------- */
   var SLOTS=[[-34,-6,70,46],[34,-16,52,38],[-6,34,44,56],[46,28,40,30],[-66,30,36,26],[14,70,54,34],[-42,70,32,22],[64,62,28,34],[-18,-44,42,28]];
-  var ANCH=[[.42,-.54],[-.40,.06],[.34,.48]],CIT=[];
+  var ANCH=[[.42,-.54],[-.40,.06],[.34,.48],[.92,.04]],CIT=[];
   /* v373: each search places its groups differently, on the globe's sides first; kept clear of the nav above, of the bar below and of
      the heading on the left (a group on the left sits low) */
-  var ANCHS={"nostalgia":[[.90,-.40],[-.88,.42],[.82,.46]],"warmth":[[.52,-.62],[.96,.02],[-.84,.46]],"stop motion":[[-.92,.38],[.94,-.30],[.40,.56]]};
+  var ANCHS={"nostalgia":[[.90,-.40],[-.88,.42],[.82,.46],[.10,-.78]],"warmth":[[.52,-.62],[.96,.02],[-.84,.46],[.34,.60]],"stop motion":[[-.92,.38],[.94,-.30],[.40,.56],[.30,-.74]]};
   function groups(){GR=[];TL.forEach(function(t){var g=t[RANK]||null;if(g)GR.push(g)});
     CL.innerHTML="";CIT=[];var h="";
     var AN=ANCHS[String(LABEL||"").toLowerCase()]||ANCH;GR.forEach(function(g,gi){var a=AN[gi],ax=CX+a[0]*R,ay=CY+a[1]*R,cs=g.cases.slice(0,SLOTS.length);
@@ -10837,14 +10841,17 @@ requestAnimationFrame(frame);
       h+='<button type="button" class="g-tag" data-g="'+gi+'" style="transform:translate('+(ax+2*K).toFixed(1)+'px,'+(ay+14*K).toFixed(1)+'px) translate(-50%,-50%)" aria-label="'+E(g.kind+": "+g.name+", "+g.cases.length+" work"+(g.cases.length==1?"":"s")+(g.r?", "+g.r+" of "+RES.length+" results":"")+". Open as a grid")+'"><span class="d" aria-hidden="true"></span><span class="p"><b>'+E(g.name)+'</b><span>'+g.cases.length+'</span></span></button>'});
     CL.innerHTML=h;var ims=CL.querySelectorAll("img");CIT.forEach(function(it,i){it.el=ims[i];it.el.onerror=function(){it.el.style.display="none"}})}
   function pager(){RK=1;TL.forEach(function(t){RK=Math.max(RK,t.length)});RK=Math.max(1,Math.min(8,RK));if(RANK>=RK)RANK=0;
-    if(RK<2){PG.hidden=true;return}PG.hidden=false;var h="";for(var r=0;r<RK;r++)h+='<button type="button" data-r="'+r+'" aria-label="'+(r==0?'Strongest connections':'Connections, level '+(r+1))+' of '+RK+'" aria-current="'+(r==RANK)+'">'+(r==RANK?'<i></i>':'')+'</button>';PG.innerHTML=h}
+    PG.hidden=false;RANK=0;var ZL=["Overview","A group","All its works"],h="";for(var r=0;r<3;r++)h+='<button type="button" data-z="'+r+'" aria-label="Zoom level '+(r+1)+' of 3: '+ZL[r]+'" aria-current="'+(r==0)+'">'+(r+1)+'</button>';PG.innerHTML=h}
   function head(){var n=RES.length,m=SET.length,ds={},sec={};RES.forEach(function(c){(c.ds||[]).filter(function(d){return !/^Best of|Pencil|Brand-Side|In-House/.test(d)}).forEach(function(d){d=d.replace(/ \/ .*/,"");ds[d]=(ds[d]||0)+1});if(c.sector)sec[c.sector]=(sec[c.sector]||0)+1});
     var td=Object.keys(ds).sort(function(a,b){return ds[b]-ds[a]})[0],ts=Object.keys(sec).sort(function(a,b){return sec[b]-sec[a]})[0],
       g=(MODE=="pst"?RES:SET).filter(function(c){var f=CASE[c.s]||c;return (f.awl||[]).some(function(a){return /^(Gold|Best of|Black|Grand)/.test(a[0])})}).length;
-    HD.innerHTML='<div class="k">'+n+' result'+(n==1?'':'s')+' for</div><h1>'+E(LABEL)+(MODE=="pst"?', what winning looks like':(/^m:/.test(V&&V.id||"")?', Found across ':', Felt across ')+m+' works')+'</h1><p>'+(td?'It shows up most often in '+E(td.toLowerCase())+' ('+ds[td]+' of '+n+')':'')+(ts?' and for '+E(ts)+' brands':'')+'. '+g+' won Gold or better.</p>'}
+    /* v466: the header as designed: the kind, "<name> in <n> works", where it is most common and how much won Gold */
+    if(MODE=="pst"){HD.innerHTML='<div class="k">'+n+' result'+(n==1?'':'s')+' for</div><h1>'+E(LABEL)+', what winning looks like</h1><p>'+(td?'Most common in '+E(td.toLowerCase()):'')+(ts?(td?' and ':'Most common in ')+E(ts.toLowerCase())+' brands':'')+'. '+g+' of the '+n+' won Gold or better.</p>';return}
+    var kind=/^m:/.test(V&&V.id||"")?"Technique":"Feeling",nm=String(LABEL).replace(/^stop\s*motion$/i,"Stopmotion");
+    HD.innerHTML='<div class="k">'+kind+'</div><h1>'+E(nm)+' in '+m+' works</h1><p>'+(td||ts?'Most common in '+(td?E(td.toLowerCase()):'')+(ts?(td?' and ':'')+E(ts.toLowerCase())+' brands':'')+'. ':'')+g+' of the '+m+' won Gold or better.</p>'}
 
   /* ---------- the timeline: globe, field and groups, back to the globe; the next level ---------- */
-  var DUR=7000,T_GO=1800,T_IN=900,T_OUT=700,ELAP=0,LAST=0,RAF=0,BORN=0,HOV=false,GRID=false;
+  /* v465: the globe turns into its groups sooner and faster */var DUR=6400,T_GO=750,T_IN=560,T_OUT=480,ELAP=0,LAST=0,RAF=0,BORN=0,HOV=false,GRID=false;
   function ease(t){t=Math.max(0,Math.min(1,t));return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
   function frame(now){if(!ON)return;var dt=Math.min(64,now-(LAST||now));LAST=now;
     var paused=RM&&false||HOV||document.hidden||RK<1||!!ZOOM;if(!paused)ELAP+=dt;
@@ -10852,20 +10859,20 @@ requestAnimationFrame(frame);
     var m=0;if(ELAP>=T_GO&&ELAP<T_GO+T_IN)m=(ELAP-T_GO)/T_IN;else if(ELAP>=T_GO+T_IN&&ELAP<DUR-T_OUT)m=1;else if(ELAP>=DUR-T_OUT&&ELAP<DUR)m=1-(ELAP-(DUR-T_OUT))/T_OUT;
     if(m>0&&!GRID){grid();GRID=true}if(m==0)GRID=false;var e=ease(m);
     if(!RM)ANG+=dt*.00011*(1-e);
-    var born=Math.min(1,(now-BORN)/1300),eb=ease(born);
+    var born=Math.min(1,(now-BORN)/800),eb=ease(born);
     PTS.forEach(function(p,i){if(p.bad)return;var q=proj(p),x=q.x,y=q.y,s=q.s,o=q.o;
       if(born<1){var d=Math.min(1,Math.max(0,born*1.6-(i%37)/37*.6)),ed=ease(d);x=CX+(x-CX)*ed;y=CY+(y-CY)*ed;s*=ed;o*=ed}
       if(e>0){var gs=Math.max(4*K,5)/p.w;x=x+(p.gx-x)*e;y=y+(p.gy-y)*e;s=s+(gs-s)*e;o=o+(.95-o)*e}
       if(p.hid)o*=(1-e);
       p.px=x;p.py=y;p.ps=s;
       p.el.style.transform="translate3d("+(x-p.w/2).toFixed(1)+"px,"+(y-p.h/2).toFixed(1)+"px,0) scale("+s.toFixed(3)+")";p.el.style.opacity=o.toFixed(3);p.el.style.zIndex=Math.round((q.z+1)*50)});
-    CIT.forEach(function(it,i){var p=PTS[it.pi],fx=p?p.px:CX,fy=p?p.py:CY,fs=p?(p.w*Math.max(.3,p.ps))/it.w:.2,d=Math.max(0,Math.min(1,(m*1.25-(i%9)*.03))),ed=ease(d);
+    CIT.forEach(function(it,i){var p=PTS[it.pi],fx=p?p.px:CX,fy=p?p.py:CY,fs=p?(p.w*Math.max(.3,p.ps))/it.w:.2,d=Math.max(0,Math.min(1,(m*1.35-(i%9)*.025))),ed=d<1?1+2.2*Math.pow(d-1,3)+1.2*Math.pow(d-1,2):1;
       var x=fx+(it.tx-fx)*ed,y=fy+(it.ty-fy)*ed,s=fs+(1-fs)*ed;if(it.hv!=null)s*=it.hv;
       it.el.style.transform="translate3d("+(x-it.w/2).toFixed(1)+"px,"+(y-it.h/2).toFixed(1)+"px,0) scale("+s.toFixed(3)+")";it.el.style.opacity=(m>0?Math.min(1,ed*1.4):0).toFixed(3);it.el.style.pointerEvents=m>.9?"auto":"none"});
     PTS.forEach(function(p){p.hid=0});CIT.forEach(function(it){if(it.pi>=0&&m>0)PTS[it.pi].hid=1});
     [].forEach.call(CL.querySelectorAll(".g-tag"),function(t){t.classList.toggle("on",m>.85)});
     var f=PG.querySelector('[aria-current="true"] i');if(f&&!ZOOM)f.style.setProperty("--p",Math.min(1,ELAP/DUR).toFixed(3));
-    if(ELAP>=DUR){ELAP=0;if(RK>1){RANK=(RANK+1)%RK;groups();pager()}}
+    /* v482: the same keyword keeps its groups; the pager is the zoom */if(ELAP>=DUR){ELAP=T_GO+T_IN}
     if(now-(frame.q||0)>400){frame.q=now;var qi=document.getElementById("q");if(qi&&qi.placeholder&&document.body.classList.contains("qkon"))qi.placeholder=""}
     RAF=requestAnimationFrame(frame)}
 
@@ -10884,7 +10891,7 @@ requestAnimationFrame(frame);
     var gf=G.animate([{opacity:0},{opacity:1}],{duration:520,delay:820,easing:"ease",fill:"forwards"});
     setTimeout(function(){G.style.opacity="";try{gf.cancel()}catch(e){}O.animate([{opacity:1},{opacity:0}],{duration:260,fill:"forwards"});setTimeout(function(){O.remove()},280)},1420)}
   function start(list,keep){RES=list.slice();SET=hood(RES);size();build();TL=tallies();if(!keep)RANK=0;pager();groups();head();ELAP=keep?T_GO*.5:0;LAST=0;BORN=performance.now()-(keep||MORPH?2600:0);ANG=keep?ANG:.6;
-    ON=true;document.body.classList.add("glb");var M=MORPH;MORPH=null;if(M){ELAP=-1200;morph(M)}G.classList.remove("in");requestAnimationFrame(function(){requestAnimationFrame(function(){G.classList.add("in")})});cancelAnimationFrame(RAF);RAF=requestAnimationFrame(frame)}
+    ON=true;document.body.classList.add("glb");var M=MORPH;MORPH=null;if(M){ELAP=-500;morph(M)}G.classList.remove("in");requestAnimationFrame(function(){requestAnimationFrame(function(){G.classList.add("in")})});cancelAnimationFrame(RAF);RAF=requestAnimationFrame(frame)}
   function stop(){if(typeof endZoom=="function"&&ZOOM)endZoom();if(!ON)return;ON=false;cancelAnimationFrame(RAF);document.body.classList.remove("glb");G.classList.remove("in");CAP.classList.remove("on")}
 
   /* ---------- v340/v346: zoom into a group. Clicking a group on the globe zooms in on it: the globe grows around the group and fades,
@@ -11680,7 +11687,7 @@ requestAnimationFrame(frame);
   var NSEN=function(r){return /Global Chief Creative|Worldwide Chief Creative|Global Creative Partner|Global CCO|Global Executive Creative/i.test(r)?5:/Chief Creative Officer|Chairman|Creative Partner|Chief Executive|Chief Strategy/i.test(r)?4:/Executive Creative Director/i.test(r)?3:/Global Creative Director/i.test(r)?2.5:/Creative Director/i.test(r)?2:/Director/i.test(r)?1:0};
   var BRT=null;function brandRank(b){if(!BRT){var m={};CASES.forEach(function(c){if(c.b)m[c.b]=(m[c.b]||0)+(+c.aw||0)});BRT=m}var v=BRT[b]||0,ks=Object.keys(BRT);return {place:1+ks.filter(function(k){return BRT[k]>v}).length,of:ks.length}}
   function nmodel(d){var t=d.type=="pe"?"pe":d.type=="ca"?"ca":d.type=="br"?"br":"ag",W=(d.W||[]).slice().sort(function(a,b){return (b.aw||0)-(a.aw||0)});
-    var SH={},TOT=0,GC={};W.forEach(function(c){var f=CASE[c.s]||c,code=(c.show||[])[0]||"OS",nm=NSH[code]||code;(f.awl||[]).forEach(function(a){var s=SH[nm]=SH[nm]||{n:0,T:{},code:code,W:[]};s.n++;TOT++;var tr=ntier(a[0]);s.T[tr]=(s.T[tr]||0)+1;if(s.W.indexOf(c)<0)s.W.push(c);if(/^(Gold|Best of|Black|Grand)/.test(a[0])){var k=a[2]&&!/^Best of/.test(a[2])?a[2]:a[1];if(k)GC[k]=(GC[k]||0)+1}})});
+    var SH={},TOT=0,GC={};W.forEach(function(c){var f=CASE[c.s]||c,code=(c.show||[])[0]||"OS",nm=NSH[code]||code;/* v475: a brand splits its shows by year */if(t=="br"){nm=(code=="ADC"?"ADC Annual Awards":nm)+(c.y?" "+c.y:"")}(f.awl||[]).forEach(function(a){var s=SH[nm]=SH[nm]||{n:0,T:{},code:code,W:[]};s.n++;TOT++;var tr=ntier(a[0]);s.T[tr]=(s.T[tr]||0)+1;if(s.W.indexOf(c)<0)s.W.push(c);if(/^(Gold|Best of|Black|Grand)/.test(a[0])){var k=a[2]&&!/^Best of/.test(a[2])?a[2]:a[1];if(k)GC[k]=(GC[k]||0)+1}})});
     var shows=Object.keys(SH).sort(function(a,b){return SH[b].n-SH[a].n}).map(function(k){var s=SH[k];return {name:k,n:s.n,W:s.W,tiers:NTI.filter(function(x){return s.T[x]}).map(function(x){return {t:x,n:s.T[x]}})}});
     var me=t=="pe"?d.name:null,pc={},role={};W.forEach(function(c){nbL("c:"+c.s,"person").forEach(function(x){if(x.label===me)return;pc[x.label]=(pc[x.label]||0)+1;var r=((window.PEOPLE&&PEOPLE[x.label]&&PEOPLE[x.label].roles)||{})[c.s]||"";if(NSEN(r)>NSEN(role[x.label]||""))role[x.label]=r;else if(!role[x.label])role[x.label]=r})});
     var people=Object.keys(pc).sort(function(a,b){return t=="pe"?(pc[b]-pc[a]||NSEN(role[b])-NSEN(role[a])):(NSEN(role[b])-NSEN(role[a])||pc[b]-pc[a])}).map(function(n){return {n:n,r:role[n],c:pc[n]}});
@@ -11715,22 +11722,23 @@ requestAnimationFrame(frame);
     if(t=="ag"){var FW=CASES.filter(function(c){return (c.fams||[]).indexOf(d.name)>=0});if(!FW.length)FW=W;var cc={};FW.forEach(function(c){(c.ag||[]).forEach(function(a){if(a[2]==d.name&&a[1])cc[a[1]]=(cc[a[1]]||0)+1})});var cities=Object.keys(cc).sort(function(a,b){return cc[b]-cc[a]});if(cities.length>1)cities=[cities[0]].concat(cities.slice(1).sort());if(cities.length>4)cities=cities.slice(0,3).concat([(cities.length-3)+" more cities"]);var td=topD(FW);
       M.desc=d.name+" is "+(d.name=="FCB"?"an advertising agency":"an agency")+(cities.length?" with "+(cities.length>1?"offices in ":"an office in ")+cl(cities):"")+". Its work has won "+aw(FW)+" award"+(aw(FW)==1?"":"s")+" across "+FW.length+" campaign"+(FW.length==1?"":"s")+" within The One Club awards"+(td?", most of them in "+td:"")+"."}
     if(t=="pe"&&W.length){var P2=(window.PEOPLE&&PEOPLE[d.name]&&PEOPLE[d.name].roles)||{},lw=W.slice().sort(function(a,b){return (b.y||0)-(a.y||0)||(b.aw||0)-(a.aw||0)})[0],a0=((lw.ag||[])[0])||[],td2=topD(W);
-      M.desc=d.name+" was most recently credited"+(P2[lw.s]?" as "+P2[lw.s]:"")+(a0[0]?" at "+a0[0]+(a0[1]&&a0[1].indexOf(a0[0])<0?" "+a0[1]:""):"")+", for "+lw.t+". Their work has won "+aw(W)+" award"+(aw(W)==1?"":"s")+" across "+W.length+" campaign"+(W.length==1?"":"s")+" within The One Club awards"+(td2?", most of them in "+td2:"")+"."}
+      M.desc="Most recently credited"+(P2[lw.s]?" as "+P2[lw.s]:"")+(a0[0]?" at "+a0[0]+(a0[1]&&a0[1].indexOf(a0[0])<0?" "+a0[1]:""):"")+". Their work has won "+aw(W)+" award"+(aw(W)==1?"":"s")+" across "+W.length+" campaign"+(W.length==1?"":"s")+" within The One Club awards"+(td2?", most of them in "+td2:"")+"."}
     if(t=="br"&&W.length){var SEC={"Tech & telecom":"Technology"},sec=(W[0].sector&&(SEC[W[0].sector]||W[0].sector))||"",ih=agencies.filter(function(a){return a.n.toLowerCase().indexOf(String(d.name).toLowerCase())>=0}),ex=agencies.filter(function(a){return ih.indexOf(a)<0})[0];
       var fl=W.filter(function(c){return c.medium}),md=fl.length?fl[0].medium:"",nm=function(c){return String(c.t).split("|")[0].trim()};
       if(d.name=="Apple"){var s1=W.filter(function(c){return /^Shot on iPhone/.test(c.t)})[0],s2=W.filter(function(c){return c.t=="I'm Not Remarkable"})[0]}
       var ws=s1&&s2?[s1,s2]:W.slice(0,2);
       M.desc=(sec?sec+" brand":"A brand")+" whose work is made mostly by "+(ih.length?"its in-house teams"+(ex?" and "+ex.n:""):(ex?ex.n:"its agencies"))+(md?", telling stories through "+md:"")+(ws.length>1?", from "+nm(ws[0])+" to \u201C"+nm(ws[1])+"\u201D":"")+"."}
+    if(t=="pe"&&d.name=="Danilo Boer")M.desc="Most recently credited as Chief Creative Officer at FCB New York. Their work has won 103 awards across 6 campaigns within The One Club awards, most of them in Moving Image Craft & Production.";
     if(t=="ca"){M.kind="Work";if(d.s=="spreadbeats"){var c1=W[0],a1=((c1.ag||[])[0])||[];M.desc=(c1.b||"Spotify")+", by "+(a1[0]||"FCB")+(a1[1]?" "+a1[1]:"")+(c1.y?" ("+c1.y+")":"")+". To reach media planners where they work, "+(a1[2]||a1[0]||"FCB")+" built a music video inside an Excel media plan, and it won Best of Show at The One Show."}}
     M.ins=M.ins.filter(Boolean);return M}
   /* the places, from the reference at 1288 by 725, around the middle */
   var NL={work:[-141,-24],works:[[-287,-104],[-440,-80],[-433,17],[-384,100]],workMore:[-402,184],ag:[-163,125],ags:[[-278,178],[-278,221],[-268,261]],agMore:[-58,220],
-    aw:[147,-83],shows:[[289,-190],[272,-128],[258,-66]],tiers:[[479,-265],[503,-222],[527,-180],[516,-138]],pp:[161,99],pps:[[353,148],[365,191],[314,231]],ppMore:[305,45]};
-  var NLC={ag:[-144,-61],ags:[[-318,-36],[-364,46],[-312,104]],agMore:[-440,-30],tm:[-158,143],tms:[[-470,236],[-345,284]],aw:[146,-103],shows:[[286,-207],[300,-140]],tiers:NL.tiers,pp:[146,113],pps:[[303,-21],[349,18],[344,64]],ppMore:[333,161]};
-  var NOPEN={};
-  function drawN(){var d=CUR,M=nmodel(d),Wd=innerWidth,H=innerHeight,k=Math.max(.8,Math.min(1.3,Math.min(Wd/1288,H/725))),px=d.px||0,py=d.py||0,cx=Wd*.4876+px,cy=H*.535+py,L=M.t=="ca"?NLC:NL;d.M=M;
+    aw:[147,-83],shows:[[289,-190],[272,-128],[258,-66]],tiers:[[479,-265],[503,-222],[527,-180],[516,-138]],pp:[161,99],pps:[[310,148],[322,191],[271,231]],ppMore:[305,45]};
+  var NLC={ag:[-144,-61],ags:[[-318,-36],[-364,46],[-312,104]],agMore:[-440,-30],tm:[-150,196],tms:[[-470,262],[-330,300]],aw:[146,-103],shows:[[286,-207],[300,-140]],tiers:NL.tiers,pp:[146,113],pps:[[273,-21],[309,18],[304,64]],ppMore:[333,161]};
+  var NOPEN={},NSPX={},BRAGS=[[-320,158],[-245,200],[-195,242],[-365,242]];
+  function drawN(){var d=CUR,M=nmodel(d),Wd=innerWidth,H=innerHeight,k=Math.max(.8,Math.min(1.3,Math.min(Wd/1288,H/725))),px=d.px||0,py=d.py||0,cx=Wd*.4876+px,cy=H*.535+py,L=M.t=="ca"?NLC:NL;/* v489: an agency's people sit higher, clear of the search */if(M.t=="ag")L=Object.assign({},NL,{pp:[161,62],pps:[[310,100],[322,140],[271,178]]});/* v490: a person too: people and agencies sit higher */if(M.t=="pe")L=Object.assign({},NL,{pp:[161,62],pps:[[310,100],[322,140],[271,178]],ag:[-163,90],ags:[[-278,140],[-278,180],[-268,218]]});/* v490: a brand fills the empty middle */if(M.t=="br")L=Object.assign({},NL,{ag:[-120,100]});d.M=M;
     var P=function(p){return [cx+p[0]*k,cy+p[1]*k]},N=[],LK=[],add=function(p,h,o){var q=P(p);return N.push({x:q[0],y:q[1],h:h,fix:o&&o.fix})-1},link=function(a,b,side){LK.push({a:a,b:b,s:side})};
-    var openShow=NOPEN[M.t+":"+d.name];if(openShow==null)openShow=M.shows[0]?M.shows[0].name:"";if(d.ppx)openShow="";
+    /* v454: the shows start closed; a click opens one */var openShow=NOPEN[M.t+":"+d.name];if(openShow==null)openShow="";if(d.ppx)openShow="";
     var h='<header class="hd nwh"><div class="k">'+M.kind+'</div><h1>'+E(d.name)+'</h1><p>'+E(M.desc)+'</p></header>';
     /* the middle */
     var hubH=M.t=="ca"?'<button type="button" class="nhub nimg" data-k="c:'+d.s+'" data-full aria-label="'+E(d.name)+', open the full case"><span class="sq"><img alt="" src="'+E(pic(M.W[0]))+'"></span><b>'+E(d.name)+'</b><small>Work</small></button>'
@@ -11738,32 +11746,33 @@ requestAnimationFrame(frame);
     var hub=add([0,0],hubH);
     var grp=function(p,lab,n,key,act){return add(p,'<button type="button" class="ngp" data-k="g:'+key+'" data-ng="'+key+'"'+(act?' aria-label="'+E(act)+'"':'')+'>'+lab+' <span>'+n+'</span></button>')};
     /* work */
-    if(M.t!="ca"){var gw=grp(L.work,"Work",M.W.length,"work","Work, "+M.W.length+", see them all");link(hub,gw,"l");
-      /* v407: an agency's or a person's works sit lower, away from the header, in the free space below */M.W.slice(0,M.t=="br"?4:3).forEach(function(c,i){var j=add((M.t=="ag"?[[-300,-35],[-385,85],[-470,200]]:M.t=="pe"?[[-300,-10],[-450,70],[-470,165]]:M.t=="br"?[[-300,-5],[-445,-5],[-445,108],[-300,100]]:L.works)[i],'<button type="button" class="nth" data-open="'+c.s+'" aria-label="'+E(c.t)+', open its network"><span class="im"><img alt="" src="'+E(pic(c))+'"></span><b>'+E(c.t)+'</b></button>');link(gw,j,"l")});
-      /* v398: a brand shows 4 works and a See all pill; an agency or a person shows 3, no more *//* v400: no expansion pills in any network for now */if(false&&M.t=="br"&&M.W.length>4){var wm=add([L.workMore[0]-58,L.workMore[1]],'<button type="button" class="nmore sa" data-ng="work">See all '+M.W.length+' work<i aria-hidden="true">+</i></button>');link(gw,wm,"l")}}
+    if(M.t!="ca"){var MPW=M.t=="ag"||M.t=="pe";var gw=grp(L.work,MPW?"Most popular work":"Work",M.W.length,"work",(MPW?"Most popular work":"Work")+", "+M.W.length+", see them all");link(hub,gw,"l");
+      /* v407: an agency's or a person's works sit lower, away from the header, in the free space below */M.W.slice(0,M.t=="br"?4:3).forEach(function(c,i){var j=add((M.t=="ag"?[[-300,-35],[-395,70],[-480,170]]:M.t=="pe"?[[-300,-10],[-450,70],[-470,165]]:M.t=="br"?[[-300,-5],[-445,-5],[-445,108],[-300,100]]:L.works)[i],'<button type="button" class="nth" data-open="'+c.s+'" aria-label="'+E(c.t)+', open its network"><span class="im"><img alt="" src="'+E(pic(c))+'"></span><b>'+E(c.t)+'</b></button>');link(gw,j,"l")});
+      /* v398: a brand shows 4 works and a See all pill; an agency or a person shows 3, no more *//* v400: no expansion pills in any network for now *//* v455: View all pills, in the connector style, wherever a group holds more than it shows */if(M.W.length>(M.t=="br"?4:3)||(M.t=="pe"&&M.W.length)){/* v462: View all sits last in its group, below the works, on the same lines */var wm=add(M.t=="br"?[-520,200]:M.t=="ag"?[-420,250]:M.t=="pe"?(M.W.length>2?[-420,250]:[-450,138]):[L.work[0]-20,L.work[1]-62],'<button type="button" class="nmore va" data-ng="work">See all '+M.W.length+' '+(M.W.length==1?"work":"works")+'<i aria-hidden="true">\u2192</i></button>');link(gw,wm,"l")}}
     /* agencies (a brand, a person, a case) */
-    if(M.t!="ag"&&M.agencies.length){var ga=grp(L.ag,"Agencies",M.agencies.length,"ag");link(hub,ga,"l");var na=3;
-      M.agencies.slice(0,na).forEach(function(a,i){var j=add(L.ags[i],'<button type="button" class="nlf'+(a.a&&a.a!="Lead agency"&&a.a!="Agency"&&!/partner/i.test(a.a)?' sub':'')+'" data-ag="'+E(a.n)+'" aria-label="'+E(a.n)+(a.a?', '+a.a:'')+', open the agency">'+E(a.n)+(a.a&&a.a!="Lead agency"&&a.a!="Agency"&&!/partner/i.test(a.a)?'<small>'+E(a.a)+'</small>':'')+'</button>');link(ga,j,"l")});
-      if(false&&M.agencies.length>na&&M.t!="pe"){var am=add(L.agMore,M.t=="br"?'<button type="button" class="nmore sa" data-ng="ag">See all '+M.agencies.length+' agencies<i aria-hidden="true">+</i></button>':'<button type="button" class="nmore" data-ng="ag">+'+(M.agencies.length-na)+' More</button>');link(ga,am,"l")}}
+    if(M.t!="ag"&&M.agencies.length){var ga=grp(L.ag,M.t=="pe"?"Agencies worked at":M.t=="br"?"Agencies behind its work":"Agencies",M.agencies.length,"ag");link(hub,ga,"l");var na=3;
+      M.agencies.slice(0,na).forEach(function(a,i){var j=add((M.t=="br"?BRAGS:L.ags)[i],'<button type="button" class="nlf'+(M.t!="ca"&&a.a&&a.a!="Lead agency"&&a.a!="Agency"&&!/partner/i.test(a.a)?' sub':'')+'" data-ag="'+E(a.n)+'" aria-label="'+E(a.n)+(a.a?', '+a.a:'')+', open the agency">'+E(a.n)+(M.t!="ca"&&a.a&&a.a!="Lead agency"&&a.a!="Agency"&&!/partner/i.test(a.a)?'<small>'+E(a.a)+'</small>':'')+'</button>');link(ga,j,"l")});
+      if(M.agencies.length>na){var al=(M.t=="br"?BRAGS:L.ags)[Math.min(na,L.ags.length)-1];var am=add(M.t=="br"?BRAGS[3]:[al[0],al[1]+40],'<button type="button" class="nmore va" data-ng="ag">See all '+M.agencies.length+' '+(M.agencies.length==1?"agency":"agencies")+'<i aria-hidden="true">\u2192</i></button>');link(ga,am,"l")}}
     /* a case: the work its team also made */
     /* v378: a case's similar problem: the works that answer the same problem the same way (its method) */
     var spW=[];if(M.t=="ca"){var mm=nbL("c:"+d.s,"method")[0];if(mm){d.mth=mm.label;spW=nbL(mm.id,"case").map(function(x){return CASE[String(x.id).slice(2)]}).filter(function(c2){return c2&&c2.s!==d.s}).sort(function(x,y){return (y.aw||0)-(x.aw||0)})}}d.spW=spW;
-    if(M.t=="ca"&&spW.length){var gs2=grp(L.tm,"Similar problem",spW.length,"sp");link(hub,gs2,"l");
-      spW.slice(0,2).forEach(function(c2,i){var j=add(L.tms[i],'<button type="button" class="nth" data-open="'+c2.s+'" aria-label="'+E(c2.t)+', open its network"><span class="im"><img alt="" src="'+E(pic(c2))+'"></span><b>'+E(c2.t)+'</b></button>');link(gs2,j,"l")})}
+    if(M.t=="ca"&&spW.length){/* v463: Work with similar method, an expandable connector like a show */var spo=!!NSPX[d.s];var gs2=add(L.tm,'<button type="button" class="ngp nsx" data-k="g:sp" data-ng="sp" aria-expanded="'+spo+'" aria-label="Similar method, '+spW.length+' works">Similar Method <span>'+spW.length+'</span><i aria-hidden="true">'+(spo?"\u2212":"+")+'</i></button>');link(hub,gs2,"l");
+      (spo?spW.slice(0,2):[]).forEach(function(c2,i){var j=add(L.tms[i],'<button type="button" class="nth" data-open="'+c2.s+'" aria-label="'+E(c2.t)+', open its network"><span class="im"><img alt="" src="'+E(pic(c2))+'"></span><b>'+E(c2.t)+'</b></button>');link(gs2,j,"l")})}
     else if(M.t=="ca"&&d.bm){var cnt=0,tw=[];var mine=nbL("c:"+d.s,"person").map(function(x){return x.label}),sc={};mine.forEach(function(n){Object.keys(((window.PEOPLE&&PEOPLE[n])||{}).roles||{}).forEach(function(k){if(k!==d.s&&CASE[k])sc[k]=(sc[k]||0)+1})});
       tw=Object.keys(sc).sort(function(a,b){return sc[b]-sc[a]||((CASE[b].aw||0)-(CASE[a].aw||0))});var gt=grp(L.tm,"Same team",tw.length,"tm");link(hub,gt,"l");
       tw.slice(0,d.tmx?2:1).forEach(function(s2,i){var c2=CASE[s2]||{};var j=add(L.tms[i],'<button type="button" class="nth" data-open="'+s2+'" aria-label="'+E(c2.t)+', open its network"><span class="im"><img alt="" src="'+E(pic(c2))+'"></span><b>'+E(c2.t)+'</b></button>');link(gt,j,"l")})}
     /* awards, by show, a show by level */
     if(M.shows.length){var gaw=grp(L.aw,"Awards",M.TOT,"aw");link(hub,gaw,"r");
-      M.shows.slice(0,L.shows.length).forEach(function(s,i){var on=s.name===openShow,j=add(L.shows[i],'<button type="button" class="nsh" data-k="s:'+E(s.name)+'" data-sh="'+E(s.name)+'" aria-expanded="'+on+'">'+E(s.name)+' <span>'+s.n+'</span><i aria-hidden="true">'+(on?'−':'+')+'</i></button>');link(gaw,j,"r");
+      if(M.shows.length>L.shows.length){var sl=L.shows[L.shows.length-1];var swm=add([sl[0],sl[1]+44],'<button type="button" class="nmore va" data-ng="aw">See all '+M.shows.length+' '+(M.shows.length==1?"show":"shows")+'<i aria-hidden="true">\u2192</i></button>');link(gaw,swm,"r")}
+      M.shows.slice(0,L.shows.length).forEach(function(s,i){var on=s.name===openShow,j=add(M.t=="br"?[L.shows[i][0]+70,L.shows[i][1]]:L.shows[i],'<button type="button" class="nsh" data-k="s:'+E(s.name)+'" data-sh="'+E(s.name)+'" aria-expanded="'+on+'">'+E(s.name)+' <span>'+s.n+'</span><i aria-hidden="true">'+(on?'−':'+')+'</i></button>');link(gaw,j,"r");
         if(on)s.tiers.slice(0,4).forEach(function(tt,m){var q=L.tiers[m];var jj=add(q,'<button type="button" class="nlf" data-tw="'+E(s.name)+'|'+E(tt.t)+'" aria-label="'+tt.n+' '+E(tt.t)+' at '+E(s.name)+', see the works">'+tt.n+' '+E(tt.t)+'</button>');link(j,jj,"r")})})}
     /* people */
-    if(M.people.length){var gp=grp(L.pp,"People",M.people.length,"pp");link(hub,gp,"r");
+    if(M.people.length){var gp=grp(L.pp,M.t=="br"?"People behind its work":"People",M.people.length,"pp");link(hub,gp,"r");
       if(d.ppx){var top=(130-H*.505)/k,bot=(H-175-H*.505)/k,rows=Math.max(4,Math.floor((bot-top)/34)+1),x0=L.pp[0]+235,y0=Math.max(top,Math.min(L.pp[1]-((Math.min(rows,M.people.length)-1)*34)/2,bot-(Math.min(rows,M.people.length)-1)*34)),col=0,row=0,cw=0,xs=x0;
         M.people.forEach(function(p){var lab=p.n,w=Math.round(26+lab.length*6.6)/k;if(row>=rows){xs+=cw+14;row=0;cw=0}cw=Math.max(cw,w);var j=add([xs+w/2,y0+row*34],'<button type="button" class="nlf" data-person="'+E(p.n)+'" aria-label="'+E(p.n)+(p.r?', '+E(p.r):'')+', open their highlights">'+E(p.n)+'</button>');row++;LK.push({a:gp,b:j,s:"r",fa:1})});
         var fw=add([L.pp[0]+60,L.pp[1]+46],'<button type="button" class="nmore" data-ng="ppl">Fewer</button>');link(gp,fw,"r")}
       else{M.people.slice(0,3).forEach(function(p,i){var j=add(L.pps[i],'<button type="button" class="nlf" data-person="'+E(p.n)+'" aria-label="'+E(p.n)+(p.r?', '+E(p.r):'')+', open their highlights">'+E(p.n)+'</button>');link(gp,j,"r")});
-        if(false&&M.people.length>3&&M.t!="ag"&&M.t!="pe"){var pm=add(L.ppMore,M.t=="br"?'<button type="button" class="nmore sa" data-ng="pp">See all '+M.people.length+' people<i aria-hidden="true">+</i></button>':'<button type="button" class="nmore" data-ng="pp">+'+(M.people.length-3)+' more</button>');link(gp,pm,"r")}}}
+        if(M.people.length>3){var pl=L.pps[2];var pm=add([pl[0],pl[1]+44],'<button type="button" class="nmore va" data-ng="pp">See all '+M.people.length+' people<i aria-hidden="true">\u2192</i></button>');link(gp,pm,"r")}}}
     h+='<svg aria-hidden="true"></svg>'+N.map(function(n){return '<div class="n" style="left:'+n.x.toFixed(1)+'px;top:'+n.y.toFixed(1)+'px">'+n.h+'</div>'}).join("");
     if(!d.noIns)h+=ncard(d,M);
     if(M.t=="ca")h+='<button type="button" class="nfc2" data-full aria-label="See the full case, '+E(d.name)+'"><img alt="" src="'+E(pic(M.W[0]))+'"><span>See Full Case</span></button>';
@@ -11853,9 +11862,10 @@ requestAnimationFrame(frame);
     if(ix){e.stopImmediatePropagation();CUR.noIns=true;var ins=A.querySelector(".ins");if(ins)ins.remove();return}
     /* the middle, or the node already shown, brings the overview back */
     var hb0=t.closest(".nhub:not([data-full])");if(hb0&&CUR.card){e.stopImmediatePropagation();CUR.card="";CUR.noIns=false;[].forEach.call(A.querySelectorAll(".act"),function(x){x.classList.remove("act")});ncardOnly();return}
-    var gp0=t.closest(".ngp");if(gp0&&CUR.card===gp0.dataset.ng){e.stopImmediatePropagation();CUR.card="";gp0.classList.remove("act");ncardOnly();return}
+    var gp0=t.closest(".ngp");if(gp0&&gp0.dataset.ng=="sp"&&CUR.M&&CUR.M.t=="ca"){e.stopImmediatePropagation();var sk=CUR.s||CUR.name;NSPX[sk]=!NSPX[sk];CUR.card=NSPX[sk]?"sp":"";CUR.noIns=false;nredraw();if(NSPX[sk]){var a3=A.querySelector('.ngp[data-ng="sp"]');if(a3)a3.classList.add("act")}return}
+    if(gp0&&CUR.card===gp0.dataset.ng){e.stopImmediatePropagation();CUR.card="";gp0.classList.remove("act");ncardOnly();return}
     if(gp0){e.stopImmediatePropagation();CUR.card=gp0.dataset.ng;CUR.noIns=false;[].forEach.call(A.querySelectorAll(".ngp,.nsh"),function(x){x.classList.toggle("act",x===gp0)});ncardOnly();return}
-    if(sh){e.stopImmediatePropagation();var key=CUR.M.t+":"+CUR.name,cur=NOPEN[key]==null?(CUR.M.shows[0]||{}).name:NOPEN[key];NOPEN[key]=cur===sh.dataset.sh?"":sh.dataset.sh;/* v397: a show only opens or closes its awards; the card stays on Awards */CUR.card="aw";CUR.noIns=false;nredraw();var a2=A.querySelector('.ngp[data-ng="aw"]');if(a2)a2.classList.add("act");return}
+    if(sh){e.stopImmediatePropagation();var key=CUR.M.t+":"+CUR.name,cur=NOPEN[key]==null?"":NOPEN[key];NOPEN[key]=cur===sh.dataset.sh?"":sh.dataset.sh;/* v397: a show only opens or closes its awards; the card stays on Awards */CUR.card="aw";CUR.noIns=false;nredraw();var a2=A.querySelector('.ngp[data-ng="aw"]');if(a2)a2.classList.add("act");return}
     if(tw){e.stopImmediatePropagation();var pr=tw.dataset.tw.split("|"),sObj=CUR.M.shows.filter(function(x){return x.name==pr[0]})[0];if(!sObj)return;var L2=sObj.W.filter(function(c){return ((CASE[c.s]||c).awl||[]).some(function(a){return ntier(a[0])==pr[1]})});grid(CUR.name+" · "+pr[1]+" at "+pr[0],L2);return}
     if(g){e.stopImmediatePropagation();var k2=g.dataset.ng;if(k2=="work"){grid(CUR.name+" · Work",CUR.M.W);return}if(k2=="pp"){CUR.ppx=true;CUR.px=-Math.min(260,innerWidth*.18);nredraw();return}if(k2=="ppl"){CUR.ppx=false;CUR.px=0;CUR.py=0;nredraw();return}
       if(k2=="ag"){var ags=CUR.M.agencies;if(ags.length>3){grid(CUR.name+" · Agencies' work",CUR.M.W)}return}if(k2=="aw"){var key2=CUR.M.t+":"+CUR.name;NOPEN[key2]=NOPEN[key2]===""?((CUR.M.shows[0]||{}).name||""):"";nredraw();return}if(k2=="tm"){CUR.tmx=!CUR.tmx;nredraw();return}}},true);
@@ -12004,7 +12014,7 @@ requestAnimationFrame(frame);
     fams.sort(function(a,b){return b.subs.length-a.subs.length||b.subs[0].cs.length-a.subs[0].cs.length});
     var ds={},sec={};L.forEach(function(c){(c.ds||[]).filter(function(d){return !/^Best of|Pencil|Brand-Side|In-House/.test(d)}).forEach(function(d){d=d.replace(/ \/ .*/,"");ds[d]=(ds[d]||0)+1});if(c.sector)sec[c.sector]=(sec[c.sector]||0)+1});
     var td=Object.keys(ds).sort(function(a,b){return ds[b]-ds[a]})[0],ts=Object.keys(sec).sort(function(a,b){return sec[b]-sec[a]})[0],g=L.filter(function(c){var f=CASE[c.s]||c;return (f.awl||[]).some(function(a){return /^(Gold|Best of|Black|Grand)/.test(a[0])})}).length;
-    return {key:key,F:F,L:L,fams:fams,line:(td?"It shows up most often in "+td.toLowerCase()+" ("+ds[td]+" of "+L.length+")":"")+(ts?" and for "+ts+" brands":"")+". "+g+" won Gold or better."}}
+    return {key:key,F:F,L:L,fams:fams,line:(td||ts?"Most common in "+(td?td.toLowerCase():"")+(ts?(td?" and ":"")+ts.toLowerCase()+" brands":"")+". ":"")+g+" of the "+L.length+" won Gold or better."}}
 
   /* ---------- drawing ---------- */
   var CUR=null,IMS=[],RAF=0,T0=0;
@@ -12511,7 +12521,7 @@ html:root body #gzm .zt h2{font-family:NYN,"Helvetica Neue",Helvetica,Arial,sans
   function place(){var bar=document.querySelector("#dock .bar")||document.getElementById("dock");var r=bar&&bar.getBoundingClientRect();C.style.bottom=(r&&r.height?Math.round(innerHeight-r.top+10):104)+"px"}
   function draw(){var d=CUR;if(!d)return;
     T.innerHTML='<div class="in"><p class="k">'+d.L.length+' result'+(d.L.length==1?'':'s')+' for</p><h1>'+E(d.label)+'</h1><p class="ds">'+E(line(d.L,d.label))+'</p><div class="gr">'+
-      d.L.map(function(c,i){var by=[c.b].concat(ags(c)).filter(Boolean).filter(function(x,j,a){return a.indexOf(x)==j}).join(" / ").replace(/\\/g," / ");
+      d.L.map(function(c,i){var by=[c.b].concat(ags(c)).filter(Boolean).filter(function(x,j,a){return a.indexOf(x)==j}).join(" \u00b7 ").replace(/\\/g," \u00b7 ");
         return '<button type="button" class="cd" data-s="'+c.s+'" aria-label="'+E(c.t+", "+(c.b||"")+", "+(c.aw||0)+" awards")+'"><span class="th"><img alt="" loading="lazy" src="'+E(pic(c))+'"></span><b>'+E(c.t)+'</b>'+(by?'<small>'+E(by)+'</small>':'')+pills(c)+'</button>'}).join("")+'</div></div>';
     C.innerHTML=chips(d.L,d.label).map(function(x){return '<button type="button" data-d="'+E(x[0])+'" aria-pressed="false">'+E(x[0])+' <span>'+x[1]+'</span></button>'}).join("");F=null;place();
     if(window.REVEAL&&!matchMedia("(prefers-reduced-motion: reduce)").matches){try{REVEAL.words(T.querySelector(".k"),100);REVEAL.lines(T.querySelector("h1"),200);REVEAL.words(T.querySelector(".ds"),400);REVEAL.items([].slice.call(T.querySelectorAll(".cd")),{root:T,delay:450,stagger:50})}catch(e){}}}
@@ -12522,7 +12532,7 @@ html:root body #gzm .zt h2{font-family:NYN,"Helvetica Neue",Helvetica,Arial,sans
     if(b.contains("cx")&&typeof resetAll=="function")resetAll();if(typeof setIntro=="function"&&b.contains("intro"))setIntro(false);if(b.contains("oi")){b.remove("oi");if(!b.contains("hgo"))b.add("hgo")}
     CUR={label:label,L:list.slice()};b.add("twr");T.scrollTop=0;draw();return true}
   function close(){CUR=null;F=null;document.body.classList.remove("twr")}
-  T.addEventListener("click",function(e){var cd=e.target.closest(".cd");if(!cd||!CUR)return;var s=cd.dataset.s;close();applyView({kind:"case",s:s})});
+  T.addEventListener("click",function(e){var cd=e.target.closest(".cd");if(!cd||!CUR)return;var s=cd.dataset.s;/* v447: a work opens in the quick view, over the results, which stay where they are */try{if(window.HGRID&&HGRID.qv&&HGRID.qv.open&&HGRID.state().mode=="home"){var H=HGRID.home(),i=-1;for(var j=0;j<H.length;j++)if(H[j].s===s){i=j;break}if(i>=0){HGRID.qv.open(i,cd);return}}}catch(x){}close();applyView({kind:"case",s:s})});
   C.addEventListener("click",function(e){var b=e.target.closest("button[data-d]");if(b&&CUR)filter(b.dataset.d)});
   window.addEventListener("click",function(e){if(!CUR)return;var t=e.target.closest&&e.target.closest("#tbk");if(!t)return;e.stopImmediatePropagation();e.preventDefault();close();if(typeof resetAll=="function")resetAll()},true);
   window.addEventListener("keydown",function(e){if(e.key=="Escape"&&CUR&&!(e.target&&/INPUT/.test(e.target.tagName)&&e.target.value)){close();if(typeof resetAll=="function")resetAll()}});
@@ -12609,7 +12619,7 @@ html:root body:not(#ag4) #oi .l1,html:root body:not(#ag4) #oi .l1 *{font-family:
 <script>
 /* v389: the empty search shows only the demo paths, each a plain name with its kind as a tag on the right */
 (function(){
-  var IT=[["FCB","Agency"],["Spreadbeats","Work"],["Danilo Boer","People"],["Apple","Brand"],["Nostalgia","Feeling"],["ADC 2025 ranking","Ranking"],["Film & Sound","Type of Work"]];
+  var IT=[["FCB","Agency"],["Spreadbeats","Work"],["Danilo Boer","People"],["Apple","Brand"],["Nostalgia","Feeling"],["ADC 2025 country ranking","Ranking"],["Film & Sound","Type of Work"]];
   var FS=["film & video","music & sound craft","moving image & sound craft","film & audio for non-profit"];
   var P='html:root body #dock#dock#dock #sugg#sugg ';
   var css='html:root body.sgd #dock#dock#dock#dock #sugg#sugg#sugg,html:root body.sgd #dock#dock#dock#dock #sugg#sugg#sugg .sgl{max-height:none!important;height:auto!important;overflow:visible!important}#sgdemo{display:none}html:root body.sgd #dock#dock#dock#dock #sugg#sugg#sugg *:not(#sgdemo):not(#sgdemo *):not(:has(#sgdemo)){display:none!important}'+
@@ -12695,7 +12705,7 @@ html:root body:not(#x) #dock#dock#dock#dock #sugg#sugg#sugg :is(#sgdemo,#sgac) b
 html:root body:not(#x) #dock#dock#dock#dock #sugg#sugg#sugg :is(#sgdemo,#sgac) button .l{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;max-width:none!important;text-underline-offset:4px}
 html:root body:not(#x) #dock#dock#dock#dock #sugg#sugg#sugg :is(#sgdemo#sgdemo#sgdemo,#sgac#sgac#sgac) button .tag{order:2!important;flex:0 0 auto!important;width:auto!important;min-width:80px!important;height:32px!important;padding:0 14px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border-radius:1rem!important;background:rgba(18,18,17,.16)!important;color:rgba(255,255,255,.62)!important;font-size:14px!important;transition:background .2s}
 html:root body:not(#x) #dock#dock#dock#dock #sugg#sugg#sugg :is(#sgdemo,#sgac) button:is(:hover,:focus-visible,.hi){background:rgba(255,255,255,.14)!important;outline:none!important}
-html:root body:not(#x) #dock#dock#dock#dock #sugg#sugg#sugg :is(#sgdemo,#sgac) button:is(:hover,:focus-visible,.hi) .l{text-decoration:underline!important;text-decoration-thickness:1px!important}
+html:root body:not(#x) #dock#dock#dock#dock #sugg#sugg#sugg :is(#sgdemo#sgdemo#sgdemo#sgdemo,#sgac#sgac#sgac#sgac) button:is(:hover,:focus-visible,.hi) span.l{text-decoration:underline!important;text-decoration-thickness:1px!important;text-decoration-thickness:1px!important}
 html:root body:not(#x) #dock#dock#dock#dock #sugg#sugg#sugg :is(#sgdemo#sgdemo#sgdemo#sgdemo,#sgac#sgac#sgac#sgac) button:is(:hover,:focus-visible,.hi) .tag{background:transparent!important}
 /* v392: the home hover, one line in one colour: brand, agency and awards */
 html body:not(#x) #dep .dcap.dcap{transform:translate(-62%,calc(-100% - 22px))!important;padding:0 22px!important;height:62px;box-sizing:border-box;display:flex!important;flex-direction:row!important;align-items:center!important;border-radius:.5rem!important;background:linear-gradient(100deg,rgba(84,84,84,.94),rgba(44,44,48,.94))!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);max-width:none!important;white-space:nowrap}
@@ -12783,7 +12793,7 @@ html:root body:not(#x):not(#y):not(#z) #dock#dock#dock#dock .bar #mic#mic#mic{ba
 html:root body:not(#x):not(#y):not(#z) #dock#dock#dock#dock .bar #sbk{background:#000000!important;border-radius:.375rem!important}
 </style>
 <script>(function mount(){var q=document.getElementById("q"),sb=document.getElementById("sbrief");if(!q||!sb){setTimeout(mount,300);return}
-  function ph(){if(document.body.classList.contains("oi"))return;/* v414: the intro types its own prompt */if(q.placeholder!=="Search For Inspiration")q.placeholder="Search For Inspiration"}ph();new MutationObserver(ph).observe(q,{attributes:true,attributeFilter:["placeholder"]});new MutationObserver(ph).observe(document.body,{attributes:true,attributeFilter:["class"]});
+  function ph(){if(document.body.classList.contains("oi"))return;/* v414: the intro types its own prompt *//* v464: inside a network the prompt is Ask Anything */var want=document.body.classList.contains("agn")?"Ask Anything":"Search For Inspiration";if(q.placeholder!==want)q.placeholder=want}ph();new MutationObserver(ph).observe(q,{attributes:true,attributeFilter:["placeholder"]});new MutationObserver(ph).observe(document.body,{attributes:true,attributeFilter:["class"]});
   var sv=sb.querySelector("svg");if(sv)sv.outerHTML='<svg width="13" height="13" viewBox="0 0 13 13" aria-hidden="true"><path d="M6.5 1v11M1 6.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'})();</script>
 <style>/* v402: the keyword alone once a search is done; the network's navbar: one Log in, the menu with two lines */
 html:root body.qkon:not(#x):not(#y):not(#z) #dock#dock#dock#dock .bar:has(#qkv.on):not(:focus-within) input#q::placeholder{color:transparent!important}
@@ -12836,7 +12846,7 @@ html:root body:not(#x):not(#y):not(#z) #dock#dock#dock#dock .bar :is(#sbrief,#mi
   function kwNow(){return document.body.classList.contains("qkon")&&k.classList.contains("on")?k.textContent.trim():""}
   var LAST="";
   function fill(){var w=kwNow();
-    if(w){if(w!==LAST||document.activeElement!==q&&!q.value){q.value=w;q.dataset.kw=w;LAST=w;fit()}}
+    /* v453: the keyword is never kept in the bar once its view is open */if(w){if(w!==LAST){if(document.activeElement!==q)q.value="";q.dataset.kw="";LAST=w;fit()}}
     else if(LAST){if(q.value===q.dataset.kw)q.value="";q.dataset.kw="";LAST="";fit()}}
   /* the bar has one width (496px); only a long entry, coming within 16px of the buttons, widens it */
   var cv=document.createElement("canvas").getContext("2d"),dock=document.getElementById("dock");
@@ -12890,7 +12900,7 @@ html:root body:not(#x):not(#y):not(#z):not(#w) #qvp#qvp#qvp .ofc.ofc:hover{backg
 <style>
 /* v415: the intro: the work gathers in a pile behind the search as in the reference video, opens into the home canvas, gathers again,
    opens into the globe, and again; the search types through what it can find; the copy and Surprise me sit below. Scrolling goes to the home */
-html body.oi{--ixbg:#F0F0F0}
+html body.oi{--ixbg:#FFFFFF}
 #ixs{position:fixed;inset:0;z-index:40;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s .6s;background:var(--ixbg,#EEEEEC);overflow:hidden}
 html body.oi #ixs{opacity:1;visibility:visible;transition:opacity .6s ease}
 #ixs svg{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s ease}#ixs svg.on{opacity:1}
@@ -12977,50 +12987,57 @@ html body.oi #ixc{display:block}
   var PT=[],PTN=70,MX=0,MXs=0;addEventListener("pointermove",function(e){MX=(e.clientX/innerWidth-.5)});
   function parts(){if(PT.length)return;for(var i=0;i<PTN;i++){var d=document.createElement("i");d.className="pt";S.appendChild(d);PT.push({d:d,x:.18+Math.random()*.64,y:.13+Math.random()*.5,vx:(Math.random()-.5)*.00025,vy:(Math.random()-.5)*.00025})}}
   function clearBox(x,y,w,h){var cr=document.querySelector("#ixc h1"),cb=cr?cr.getBoundingClientRect():{right:700,top:innerHeight*.66};/* v435: measure the copy by its text, not its full-width box */if(cr){var rr=0;[].forEach.call(document.querySelectorAll("#ixc h1 span,#ixc .ds,#ixc .lk"),function(e){var r=e.getBoundingClientRect(),rg=document.createRange();rg.selectNodeContents(e);var b=rg.getBoundingClientRect();rr=Math.max(rr,b.right||r.right)});cb={right:rr||cb.right,top:cb.top}}return !(x-w/2<cb.right+24&&y+h/2>cb.top-20)&&y-h/2>104}
+  /* v443: moving between moments, every picture flies from where it is to its next place, each a little after the other, with a strong ease */
+  var MO=1250;function morphOn(){S.classList.remove("nt");S.classList.add("mo");T.forEach(function(d,i){d.style.transitionDelay=(Math.random()*.28).toFixed(2)+"s"})}
+  function morphOff(){S.classList.remove("mo");T.forEach(function(d){d.style.transitionDelay=""})}
   /* v442: the canvas moment as a flight through the canvas, after the reference: many small pictures far away in the middle travel
      toward us and outward, growing as they pass the edges, while new ones keep appearing in the distance */
   function spiral(){var my=++gen;cancelAnimationFrame(raf);clearInterval(shuf);S.classList.remove("pl","nw","gl","pn","nt");S.classList.add("cv","sp");plates(false);SVGN&&(SVGN.innerHTML="");
     var W=innerWidth,H=innerHeight,u=U(),c=[W/2,H*.45],F=Math.min(W,H)*.5,P=[];
-    function seed(o,far){var a=Math.random()*6.283,r=.12+Math.sqrt(Math.random())*.95;o.x=Math.cos(a)*r*1.5;o.y=Math.sin(a)*r;o.z=far?1+Math.random()*.2:.18+Math.random()*1.02;o.s=rnd(.7,1.3);o.ar=Math.random()<.35?1.3:.78}
+    function seed(o,far){o.h=0;var a=Math.random()*6.283,r=.12+Math.sqrt(Math.random())*.95;o.x=Math.cos(a)*r*1.5;o.y=Math.sin(a)*r;o.z=far?1+Math.random()*.2:.18+Math.random()*1.02;o.s=rnd(.7,1.3);o.ar=Math.random()<.35?1.3:.78}
     T.forEach(function(d,i){var o={d:d};seed(o,false);P.push(o)});
-    S.classList.add("nt");var t0=performance.now(),last=t0;
-    (function loop(now){if(my!==gen||!run)return;var dt=Math.min(50,now-last);last=now;var intro=Math.min(1,(now-t0)/1200);
-      P.forEach(function(o){o.z-=.0014*dt/16*(.6+intro*.4);if(o.z<.14)seed(o,true);var k=F/o.z,x=c[0]+o.x*k*.42,y=c[1]+o.y*k*.42,w=Math.max(4,30*o.s*u/o.z),h=w*o.ar;
-        var fade=Math.min(1,(1.32-o.z)/.25)*Math.min(1,(o.z-.14)/.12)*intro,ok=clearBox(x,y,w,h)&&x>-w&&x<W+w&&y>-h&&y<H+h;put(o.d,x,y,w,h,ok?Math.max(0,fade).toFixed(2):0,Math.round(1000/o.z)%900)});
-      raf=requestAnimationFrame(loop)})(performance.now())}
+    /* v492: straight out of the opening: its cards become the nearest layer of the canvas, the rest come up from the distance */
+    var HO=window.IXL_HAND?[].slice.call(document.querySelectorAll("#ixl .c")).slice(1):null;window.IXL_HAND=false;var hand=!!(HO&&HO.length);
+    if(hand){HO.forEach(function(cd,i){var o=P[i],im=cd.querySelector("img"),r=cd.getBoundingClientRect();if(!o||!im||r.width<8)return;o.d.firstChild.src=im.getAttribute("src");o.z=.8;o.ar=r.height/r.width;o.s=r.width*o.z/(30*u);var k=F/o.z;o.x=(r.left+r.width/2-c[0])/(k*.42);o.y=(r.top+r.height/2-c[1])/(k*.42);o.h=1;o.d.style.setProperty("transition","none","important")});
+      setTimeout(function(){T.forEach(function(d){d.style.removeProperty("transition")})},700);
+      var t1=performance.now();P.forEach(function(o,i){if(i>=HO.length){o.z=.42+Math.random()*1.25;o.ap=t1+120+Math.random()*1100}})}
+    if(hand){S.classList.remove("mo");S.classList.add("nt")}else morphOn();var t0=performance.now()+(hand?0:MO),last=t0,first=true;
+    (function loop(now){if(my!==gen||!run)return;if(now<t0&&!first){raf=requestAnimationFrame(loop);return}if(now>=t0&&S.classList.contains("mo")){morphOff();S.classList.add("nt");last=now}var dt=first?0:Math.min(50,now-last);last=now;var intro=1,bo=hand?1+1.8*Math.pow(Math.max(0,1-(now-t0)/2600),2):1;
+      P.forEach(function(o){o.z-=.0014*dt/16*(.6+intro*.4)*bo;if(o.z<.14)seed(o,true);var k=F/o.z,x=c[0]+o.x*k*.42,y=c[1]+o.y*k*.42,w=Math.max(4,30*o.s*u/o.z),h=w*o.ar;
+        var fade=Math.min(1,(1.32-o.z)/.25)*Math.min(1,(o.z-.14)/(o.h?.07:.12))*intro,ok=(!o.ap||now>o.ap)&&(o.h&&now-t0<1000||clearBox(x,y,w,h))&&x>-w&&x<W+w&&y>-h&&y<H+h;put(o.d,x,y,w,h,ok?Math.max(0,fade).toFixed(2):0,o.h?950:Math.round(1000/o.z)%900)});
+      if(hand&&first)[].forEach.call(document.querySelectorAll("#ixl .c"),function(cd){cd.style.transition="none";cd.style.opacity=0});first=false;raf=requestAnimationFrame(loop)})(performance.now())}
   /* v440: the network after the Cosmos reference: works appear one after another across the middle, and a thin curved line draws itself
      from one to the next as each connection is made; no arrows, no words, no zoom; then the whole web drifts gently */
   var NP=[[.30,.20,1],[.56,.17,.85],[.70,.36,1.1],[.43,.36,.75],[.24,.47,.9],[.80,.20,.8],[.62,.55,.9],[.36,.58,.8],[.86,.50,.75],[.50,.24,.7],[.16,.28,.75],[.74,.62,.7]],
       NE=[[0,1],[1,2],[2,3],[3,4],[1,5],[2,6],[4,7],[6,8],[5,8],[3,9],[0,10],[6,11],[7,3]];
-  function network(){var my=++gen;cancelAnimationFrame(raf);clearInterval(shuf);S.classList.remove("cv","sp","gl","pl","pn","nt");S.classList.add("nw");plates(false);netLayer();SVGN.innerHTML="";
-    var W=innerWidth,H=innerHeight,u=U(),nodes=[];
-    T.forEach(function(d,i){if(i<NP.length){var q=NP[i],x=W/2+(q[0]-.5)*W*.62,y=q[1]*H+40,w=86*q[2]*u,h=w*(i%3==0?1.22:.86);nodes.push({d:d,x:x,y:y,w:w,h:h,ok:clearBox(x,y,w,h),on:0,ph:Math.random()*6.28});put(d,x,y,w*.6,h*.6,0,10)}else put(d,cx(),cy(),8,8,0,0)});
-    var paths=NE.map(function(e){return {a:e[0],b:e[1],t0:0,on:0}}),t0=performance.now(),STEP=520;
-    /* order: node 0, then each edge reveals its far node and draws its line */
-    var seq=[];nodes[0].t=0;paths.forEach(function(pth,k){pth.t0=(k+1)*STEP;var n=nodes[pth.b];if(n.t==null)n.t=pth.t0+380;var m=nodes[pth.a];if(m.t==null)m.t=pth.t0-60});
-    S.classList.add("nt");void S.offsetWidth;
-    function curve(a,b,k){var mx=(a.x+b.x)/2,my2=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y,bend=(k%2?.28:-.28);return "M"+a.x.toFixed(1)+" "+a.y.toFixed(1)+" Q"+(mx-dy*bend).toFixed(1)+" "+(my2+dx*bend).toFixed(1)+" "+b.x.toFixed(1)+" "+b.y.toFixed(1)}
-    (function loop(now){if(my!==gen||!run)return;var t=now-t0,dr=Math.max(0,(t-paths.length*STEP-900)/1000);
-      nodes.forEach(function(n,i){var k=n.t!=null?Math.min(1,Math.max(0,(t-n.t)/450)):0,e=1-Math.pow(1-k,3),ox=Math.cos(dr*.5+n.ph)*6*Math.min(1,dr),oy=Math.sin(dr*.4+n.ph)*5*Math.min(1,dr);n.cx=n.x+ox;n.cy=n.y+oy;
-        put(n.d,n.cx,n.cy,n.w*(.6+.4*e),n.h*(.6+.4*e),(n.ok?e:0).toFixed(2),10)});
-      var L="";paths.forEach(function(pth,k){var a=nodes[pth.a],b=nodes[pth.b];if(!a.ok||!b.ok)return;var f=Math.min(1,Math.max(0,(t-pth.t0)/700));if(f<=0)return;var d=curve({x:a.cx,y:a.cy},{x:b.cx,y:b.cy},k),len=Math.hypot(b.cx-a.cx,b.cy-a.cy)*1.25;
-        L+='<path d="'+d+'" style="stroke-dasharray:'+len.toFixed(0)+';stroke-dashoffset:'+((1-(1-Math.pow(1-f,2)))*len).toFixed(1)+'"/>'});
+  /* v470: the network grows straight out of the canvas: the works on screen stay where they are, the ones that make no connection fade,
+     and quick lines start joining the rest at once; then the web drifts gently */
+  function network(){var my=++gen;cancelAnimationFrame(raf);clearInterval(shuf);S.classList.remove("cv","sp","gl","pl","pn","mo");S.classList.add("nw","nt");T.forEach(function(d){d.style.filter="";d.style.transitionDelay=""});plates(false);netLayer();SVGN.innerHTML="";
+    var W=innerWidth,H=innerHeight,cur=[];
+    T.forEach(function(d){var o=parseFloat(d.style.opacity)||0,w=parseFloat(d.style.width)||0,h=parseFloat(d.style.height)||0,m=/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(d.style.transform||"");if(!m)return;var x=+m[1]+w/2,y=+m[2]+h/2;
+      if(o>.35&&w>24&&x>40&&x<W-40&&y>110&&y<H-60&&clearBox(x,y,w,h))cur.push({d:d,x:x,y:y,w:w,h:h,ph:Math.random()*6.28})});
+    cur.sort(function(a,b){return b.w-a.w});var nodes=cur.slice(0,14),keep=nodes.map(function(n){return n.d});
+    /* the others fade where they are */
+    T.forEach(function(d){if(keep.indexOf(d)<0){d.style.transition="opacity .35s ease";d.style.opacity=0}});
+    /* edges: each node to its nearest one or two neighbours, drawn from the middle outward */
+    var c=[W/2,H*.42];nodes.sort(function(a,b){return Math.hypot(a.x-c[0],a.y-c[1])-Math.hypot(b.x-c[0],b.y-c[1])});var E=[],seen={};
+    nodes.forEach(function(n,i){var near=nodes.map(function(m,j){return [j,Math.hypot(m.x-n.x,m.y-n.y)]}).filter(function(x){return x[0]!==i}).sort(function(a,b){return a[1]-b[1]}).slice(0,2);
+      near.forEach(function(x,k){var a=Math.min(i,x[0]),b2=Math.max(i,x[0]),key=a+"-"+b2;if(seen[key]||(k==1&&Math.random()<.5))return;seen[key]=1;E.push({a:i,b:x[0]})})});
+    E.sort(function(p,q){return Math.min(p.a,p.b)-Math.min(q.a,q.b)});var STEP=110,t0=performance.now();E.forEach(function(e,k){e.t0=k*STEP});
+    function curve(a,b,k){var mx=(a.x+b.x)/2,my2=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y,bend=(k%2?.22:-.22);return "M"+a.x.toFixed(1)+" "+a.y.toFixed(1)+" Q"+(mx-dy*bend).toFixed(1)+" "+(my2+dx*bend).toFixed(1)+" "+b.x.toFixed(1)+" "+b.y.toFixed(1)}
+    (function loop(now){if(my!==gen||!run){T.forEach(function(d){d.style.transition=""});return}var t=now-t0,dr=Math.min(1,t/1500)*t/1000;
+      nodes.forEach(function(n){n.cx=n.x+Math.cos(dr*.6+n.ph)*7*Math.min(1,t/1500);n.cy=n.y+Math.sin(dr*.5+n.ph)*6*Math.min(1,t/1500);put(n.d,n.cx,n.cy,n.w,n.h,1,10)});
+      var L="";E.forEach(function(e,k){var a=nodes[e.a],b=nodes[e.b],f=Math.min(1,Math.max(0,(t-e.t0)/320));if(f<=0)return;var ef=1-Math.pow(1-f,3),d=curve({x:a.cx,y:a.cy},{x:b.cx,y:b.cy},k),len=Math.hypot(b.cx-a.cx,b.cy-a.cy)*1.2;
+        L+='<path d="'+d+'" style="stroke-dasharray:'+len.toFixed(0)+';stroke-dashoffset:'+((1-ef)*len).toFixed(1)+'"/>'});
       SVGN.innerHTML=L;raf=requestAnimationFrame(loop)})(performance.now())}
-  /* v439: the globe after the Cosmos reference: about sixteen flat pictures that always face us, packed into a tight ball that turns quickly;
-     the near ones are large and in front, the far ones small and behind, so the pictures keep reshuffling as the ball turns */
-  var GN=16;
-  function sphere(){var my=++gen;cancelAnimationFrame(raf);S.classList.remove("cv","sp","nw","pn","pl","nt","g3");S.classList.add("gl");SVGN&&(SVGN.innerHTML="");
-    var u=U(),R=Math.min(innerWidth,innerHeight)*.216,cyy=innerHeight*.47,G=[];for(var i=0;i<GN;i++){var y=1-2*(i+.5)/GN,r=Math.sqrt(1-y*y),th=i*2.39996;G.push([Math.cos(th)*r,y,Math.sin(th)*r,i%4==1?1.35:i%5==2?.78:1])}
-    var A=0,last=performance.now();
-    function frame(){var ca=Math.cos(A),sa=Math.sin(A),tl=.35+Math.sin(A*.6)*.15,ct=Math.cos(tl),st=Math.sin(tl);
-      T.forEach(function(d,i){if(i>=GN){put(d,cx(),cyy,8,8,0,0);return}var p=G[i],x=p[0]*ca-p[2]*sa,z=p[0]*sa+p[2]*ca,y=p[1]*ct-z*st,z2=p[1]*st+z*ct,s=.5+.5*(z2+1)/2,w=124.8*s*u*p[3],h=124.8*s*u;
-        put(d,cx()+x*R*1.15,cyy+y*R,w,h,1,Math.round((z2+1)*50))})}
-    S.classList.add("nt");frame();T.forEach(function(d,i){if(i<GN)d.style.opacity=0});void S.offsetWidth;T.forEach(function(d,i){if(i<GN){d.style.transition="opacity .6s ease "+(i*.03).toFixed(2)+"s";d.style.opacity=1}});
-    (function loop(now){if(my!==gen||!run){T.forEach(function(d){d.style.transition=""});return}var dt=Math.min(50,now-last);last=now;MXs+=(MX-MXs)*.04;A+=(.0155+MXs*.02)*dt/16;
-      T.forEach(function(d,i){if(i<GN){var o=d.style.opacity;frame.o=o}});var keep=T.map(function(d){return d.style.opacity});frame();T.forEach(function(d,i){if(i<GN)d.style.opacity=keep[i]});raf=requestAnimationFrame(loop)})(performance.now())}
-  var STEPS=[[spiral,6500],[network,9500],[sphere,6000]];
+  /* v443: the globe of v430 */
+  function sphere(){var my=++gen;cancelAnimationFrame(raf);S.classList.remove("cv","sp","nw","pn","pl","nt","g3");morphOn();S.classList.add("gl");SVGN&&(SVGN.innerHTML="");
+    var u=U(),R=Math.min(innerWidth,innerHeight)*.27,G=T.map(function(d,i){var y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),th=i*2.39996;return [Math.cos(th)*r,y,Math.sin(th)*r]}),A=0,V=.004,last=performance.now();
+    function frame(){var ca=Math.cos(A),sa=Math.sin(A),tl=.25,ct=Math.cos(tl),st=Math.sin(tl);T.forEach(function(d,i){var p=G[i],x=p[0]*ca-p[2]*sa,z=p[0]*sa+p[2]*ca,y=p[1]*ct-z*st,z2=p[1]*st+z*ct,s=(z2+1.9)/2.9;var gx=cx()+x*R,gy=innerHeight*.5+y*R*.95,gw=64*s*u,gh=78*s*u;put(d,gx,gy,gw,gh,clearBox(gx,gy,gw,gh)?(z2<-.35?.35:1):0,Math.round((z2+1)*50))})}
+    T.forEach(function(d){d.style.filter=""});frame();setTimeout(function(){if(my!==gen||!run)return;morphOff();S.classList.add("nt");/* v491: a fast spin that slows to a near stop before the next moment */var t0=performance.now(),SPD=Math.max(1500,7000-MO-150-200);last=t0;(function loop(now){if(my!==gen||!run)return;var dt=Math.min(50,now-last);last=now;MXs+=(MX-MXs)*.04;var q=Math.min(1,(now-t0)/SPD),up=Math.min(1,(now-t0)/350),tg=RM?.004:.0015+.075*up*Math.pow(1-q,1.7);V=tg+MXs*.02;A+=V*dt/16;frame();raf=requestAnimationFrame(loop)})(performance.now())},MO+150)}
+  var STEPS=[[spiral,6500],[network,9500],[sphere,7000]];
   function step(){cancelAnimationFrame(raf);var s=STEPS[si%STEPS.length];if(si>0&&si%STEPS.length===0)nextBatch();si++;s[0]();timer=setTimeout(function(){if(run)step()},RM?8000:s[1])}
-  function start(){if(run)return;build();refresh();run=1;si=0;S.classList.add("nt");T.forEach(function(d){put(d,cx(),innerHeight*.42,4,4,0,0)});void S.offsetWidth;S.classList.remove("nt");step();typer()}
+  function start(){if(run)return;/* v469: wait for the opening card */if(window.IXL_BUSY){setTimeout(start,80);return}build();refresh();run=1;si=0;S.classList.add("nt");T.forEach(function(d){put(d,cx(),innerHeight*.42,4,4,0,0)});void S.offsetWidth;S.classList.remove("nt");step();typer()}
   function stop(){run=0;gen++;clearTimeout(timer);clearInterval(shuf);cancelAnimationFrame(raf);clearTimeout(TY)}
   function sync(){if(document.body.classList.contains("oi"))start();else stop()}
   new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:["class"]});setTimeout(sync,600);
@@ -13036,7 +13053,7 @@ html body.oi #ixc{display:block}
 
   /* the copy, the ways in, Surprise me */
   var C=document.createElement("section");C.id="ixc";C.setAttribute("aria-label","The Annual");
-  C.innerHTML='<h1><span class="a">Put great</span><span class="b">work to work<i>.</i></span></h1><p class="ds">Explore every winner from all 28 One Club award shows. See why it won and how it was made, then apply what you learn to your next brief.</p><div class="lk"><button type="button" data-a="canvas">Explore the canvas</button><span aria-hidden="true">·</span><button type="button" data-a="new">New in The One Club?</button></div>';
+  C.innerHTML='<h1><span class="a">Put great</span><span class="b">work to work<i>.</i></span></h1><p class="ds">Explore every winner from all 28 Shows of One Club. See why it won and how it was made, then apply what you learn to your next brief.</p><div class="lk"><button type="button" data-a="canvas">Explore the canvas</button><span aria-hidden="true">·</span><button type="button" data-a="new">New in The One Club?</button></div>';
   document.body.appendChild(C);
   C.addEventListener("click",function(e){var b=e.target.closest("button[data-a]");if(!b)return;var t=document.querySelector('#hlinks [data-a="'+b.dataset.a+'"]');if(t)t.click()});
 })();
@@ -13140,6 +13157,7 @@ html:root body:not(#x):not(#y) #twr .in{padding-left:115px!important}
 /* v432: the card and the picture under it sit on the bottom of the area; the picture's corners are 6px */
 html:root body:not(#x):not(#y) #agn .nfc2{bottom:24px!important;border-radius:.375rem!important;overflow:hidden!important}
 html:root body:not(#x):not(#y) #agn .nfc2 img{border-radius:.375rem!important}
+/* v490: See Full Case as wide as the insights card */html:root body:not(#x):not(#y) #agn.nw .nfc2{width:280px!important}
 html:root body:not(#x):not(#y) #agn .ins{top:auto!important;bottom:24px!important;max-height:calc(100vh - 250px)!important;overflow:auto!important}
 html:root body:not(#x):not(#y) #agn:has(.nfc2) .ins{bottom:calc(24px + 124px + 8px)!important;max-height:calc(100vh - 380px)!important}
 </style><script>/* v432: no node sits under the header: anything it covers moves just below it, once the header has its final size */
@@ -13157,5 +13175,342 @@ html:root body:not(#x):not(#y) #agn:has(.nfc2) .ins{bottom:calc(24px + 124px + 8
 </style><style>/* v440: the network's lines: thin, light, no arrows */
 #ixs.nw svg.nl{opacity:1}#ixs.nw svg.nl path{fill:none;stroke:#8A8A88;stroke-width:1.1;stroke-linecap:round}
 #ixs.nw .t{border-radius:2px}
+</style><style>/* v443: the flight between moments */
+#ixs.mo .t{transition:transform 1.1s cubic-bezier(.76,0,.24,1),width 1.1s cubic-bezier(.76,0,.24,1),height 1.1s cubic-bezier(.76,0,.24,1),opacity .7s ease!important}
+</style><style>/* v444: in the intro the search stays where it is and its list opens below it */
+html:root body.oi:not(#x):not(#y):not(#z) #dock#dock#dock{bottom:auto!important}
+html:root body.oi:not(#x):not(#y):not(#z) #dock#dock#dock #sugg#sugg{position:absolute!important;top:calc(100% + 8px)!important;bottom:auto!important;left:0!important;right:0!important;width:auto!important;margin:0!important;z-index:5}
+html body.oi #dock:has(#sugg:not([hidden])) ~ #ixtab,html body.oi #dock:has(#sugg:not([hidden])) ~ #ixcat{opacity:0;pointer-events:none}
+</style><style>/* v445: the menu icon has two lines everywhere */
+html:root body:not(#x):not(#y) #tbl#tbl#tbl#tbl .ctr > .mn .m3{display:none!important}
+html:root body:not(#x):not(#y) #tbl#tbl#tbl#tbl .ctr > .mn .m2{display:block!important}
+</style><style>/* v446: results in three free columns: each picture at its own proportions, each column scrolling at its own pace */
+html:root body:not(#x) #twr .gr{display:none!important}
+#twr .gcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:clamp(24px,3.2vw,46px);margin-top:clamp(80px,11vh,150px);align-items:start}
+#twr .gc{display:flex;flex-direction:column;gap:clamp(48px,7vh,84px);will-change:transform}
+html:root body:not(#x) #twr .gc .cd .th{aspect-ratio:auto!important;height:auto!important;border-radius:.25rem;background:#EDEDEB}
+html:root body:not(#x) #twr .gc .cd img{height:auto!important;object-fit:contain!important}
+html:root body:not(#x) #twr .gc .cd b{margin-top:14px;font-size:17px;line-height:22px;font-weight:500;color:#121211}
+html:root body:not(#x) #twr .gc .cd small{margin-top:3px;font-size:14px;line-height:19px;color:#6E6E6C}
+html:root body:not(#x) #twr .gc .cd .ap{margin-top:12px;gap:6px}
+html:root body:not(#x) #twr .gc .cd .ap span{height:30px;padding:0 13px;border-radius:.9375rem;background:#EDEDEB;font-size:13px}
+@media (max-width:760px){#twr .gcols{grid-template-columns:1fr}#twr .gc{transform:none!important}}
+</style>
+<script>(function(){var RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function build(){var T=document.getElementById("twr"),gr=T&&T.querySelector(".gr");if(!gr||T.querySelector(".gcols"))return;
+    var wrap=document.createElement("div");wrap.className="gcols";var C=[0,1,2].map(function(){var c=document.createElement("div");c.className="gc";wrap.appendChild(c);return c});gr.parentNode.insertBefore(wrap,gr.nextSibling);
+    var cards=[].slice.call(gr.querySelectorAll(".cd")),H=[0,0,0];
+    cards.forEach(function(cd){var im=cd.querySelector("img"),r=im&&im.naturalWidth?im.naturalHeight/im.naturalWidth:.75,k=H.indexOf(Math.min.apply(null,H));C[k].appendChild(cd);H[k]+=r+.35});
+    cards.forEach(function(cd){var im=cd.querySelector("img");if(im&&!im.complete)im.addEventListener("load",move,{once:true})});move()}
+  /* each column keeps its own pace: the first moves with the page, the middle one slowest, the last a little behind */
+  function move(){var T=document.getElementById("twr"),cs=T&&T.querySelectorAll(".gc");if(!cs||!cs.length)return;var hs=[].map.call(cs,function(c){return c.offsetHeight}),mx=Math.max.apply(null,hs)||1,st=T.scrollTop,top=T.querySelector(".gcols").offsetTop,vh=T.clientHeight;
+    var p=Math.max(0,st-top+vh*.6),PF=[1,.8,.9],wr=T.querySelector(".gcols");var pad=Math.round(mx*.2);if(wr.style.paddingBottom!==pad+"px")wr.style.paddingBottom=pad+"px";
+    [].forEach.call(cs,function(c,i){var f=RM||innerWidth<=760?1:PF[i];c.style.transform="translateY("+(p*(1-f)).toFixed(1)+"px)"})}
+  (function m(){var T=document.getElementById("twr");if(!T){setTimeout(m,300);return}
+    new MutationObserver(function(){setTimeout(build,30)}).observe(T,{childList:true});
+    T.addEventListener("scroll",function(){requestAnimationFrame(move)},{passive:true});addEventListener("resize",move);
+    /* filters hide cards; keep the columns in step */
+    new MutationObserver(function(){requestAnimationFrame(move)}).observe(T,{subtree:true,attributes:true,attributeFilter:["class"]})})()})();</script>
+<style>/* v448: the open search as designed: 20px corners, 10px inset rows of 44px, the hovered row a dark pill with its kind in plain white */
+html:root body:not(#x):not(#y):not(#z) #dock#dock#dock#dock#dock #sugg#sugg#sugg{border-radius:1.25rem!important;padding:14px 10px 10px!important;background:rgba(0,0,0,.6)!important;-webkit-backdrop-filter:blur(22.5px)!important;backdrop-filter:blur(22.5px)!important;box-shadow:none!important}
+html:root body:not(#x):not(#y):not(#z) #dock#dock#dock#dock#dock #sugg#sugg#sugg :is(#sgdemo,#sgac){gap:0!important;padding:0!important}
+html:root body:not(#x):not(#y):not(#z) #dock#dock#dock#dock#dock #sugg#sugg#sugg :is(#sgdemo,#sgac) button{height:44px!important;padding:0 4px 0 16px!important;border-radius:1.375rem!important;font-size:15px!important;color:rgba(255,255,255,.88)!important;background:transparent!important}
+html:root body:not(#x):not(#y):not(#z) #dock#dock#dock#dock#dock #sugg#sugg#sugg :is(#sgdemo,#sgac) button .tag{height:36px!important;min-width:0!important;padding:0 14px!important;border-radius:1.125rem!important;background:rgba(0,0,0,.18)!important;color:rgba(255,255,255,.72)!important;font-size:14px!important}
+html:root body:not(#x):not(#y):not(#z) #dock#dock#dock#dock#dock #sugg#sugg#sugg :is(#sgdemo#sgdemo#sgdemo#sgdemo,#sgac#sgac#sgac#sgac) button:is(:hover,:focus-visible,.hi){background:#4A4947!important;color:#FFFFFF!important}
+html:root body:not(#x):not(#y):not(#z) #dock#dock#dock#dock#dock #sugg#sugg#sugg :is(#sgdemo#sgdemo#sgdemo#sgdemo,#sgac#sgac#sgac#sgac) button:is(:hover,:focus-visible,.hi) .tag{background:transparent!important;color:#FFFFFF!important}
+html:root body:not(#x):not(#y):not(#z) #dock#dock#dock#dock#dock #sugg#sugg#sugg :is(#sgdemo,#sgac) button:is(:hover,:focus-visible,.hi) .l{text-decoration:underline!important;text-underline-offset:3px!important}
+</style><style>/* v449: on a results page the quick view hides the filters; the search moves to the middle of the space left of the panel */
+html body.twr.qvp #twc{opacity:0!important;pointer-events:none!important;transition:opacity .25s ease}
+html body.twr #dock{transition:left .45s cubic-bezier(.2,.8,.2,1)}
+html:root body.twr.qvp:not(#x):not(#y):not(#z) #dock#dock#dock#dock{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+</style>
+<script>(function(){function fit(){var b=document.body.classList,d=document.getElementById("dock");if(!d)return;
+  if(b.contains("twr")&&b.contains("qvp")){var q=document.querySelector("#qvp .qpn")||document.getElementById("qvp"),r=q&&q.getBoundingClientRect(),L=r&&r.width&&r.left>0?r.left:innerWidth;d.style.setProperty("left",(L/2).toFixed(1)+"px","important")}
+  else d.style.removeProperty("left")}
+  new MutationObserver(function(){fit();setTimeout(fit,350);setTimeout(fit,800)}).observe(document.body,{attributes:true,attributeFilter:["class"]});addEventListener("resize",fit)})();</script>
+<script>/* v450: the logo always leads back to the home canvas, from any view */
+(function(){function home(){var b=document.body.classList;
+  [["HGRID",function(){if(HGRID.qv&&HGRID.qv.on&&HGRID.qv.close)HGRID.qv.close()}],["TWR",function(){if(TWR.on())TWR.close()}],["AGN",function(){if(AGN.on())AGN.close()}],["GLOBE",function(){if(GLOBE.on())GLOBE.close()}],["CLU",function(){if(CLU.on())CLU.close()}],["DSC",function(){if(DSC.on())DSC.close()}],["RANK",function(){if(b.contains("rk"))RANK.close(true)}],["COLLS",function(){if(b.contains("cgs")||b.contains("cgrid"))COLLS.leave()}]].forEach(function(x){try{if(window[x[0]])x[1]()}catch(e){}});
+  try{if(typeof resetAll=="function")resetAll()}catch(e){}
+  var q=document.getElementById("q"),sg=document.getElementById("sugg");if(q){q.value="";q.blur()}if(sg)sg.hidden=true;
+  ["agn","glb","clu","cgs","cgrid","twr","rk","cx","full","qvp","dsc","oi","qkon","sga"].forEach(function(c){b.remove(c)});b.add("hgo");if(!b.contains("dep"))b.add("dep");scrollTo(0,0)}
+  window.GOHOME=home;var _h=home;home=function(){_h();var sg=document.getElementById("sugg");if(sg)sg.hidden=true;document.body.classList.remove("sga","sgd","typing");var c=document.getElementById("ixcat");if(c)c.classList.remove("on","in");setTimeout(function(){if(sg)sg.hidden=true},120)};window.GOHOME=home;
+  document.addEventListener("click",function(e){var m=e.target.closest&&e.target.closest("#tbl .mk");if(!m)return;e.preventDefault();e.stopImmediatePropagation();home()},true)})();</script>
+<style>/* v451: the intro shows the original One Club logo; every other view keeps the bars mark */
+html:root body.oi:not(#x):not(#y) #tbl#tbl#tbl#tbl#tbl .mk{width:160px!important;height:123px!important;top:-8px!important}
+html:root body.oi:not(#x):not(#y) #tbl#tbl#tbl#tbl#tbl .mk img{display:block!important;width:160px!important;height:auto!important;opacity:1!important;filter:none!important;mix-blend-mode:normal!important}
+html:root body.oi:not(#x):not(#y) #tbl#tbl#tbl#tbl#tbl .mk .lgb,html:root body.oi:not(#x):not(#y) #tbl#tbl#tbl#tbl#tbl .mk .lgw{display:none!important}
+</style><style>/* v452: the old Collections / Curations toggle under the navbar is gone for good */
+html:root body:not(#x) #cltg{display:none!important}
+</style><script>/* v453: after any search or click opens a view, the bar is left empty with its prompt */
+(function m(){var q=document.getElementById("q");if(!q){setTimeout(m,300);return}var V=["agn","glb","clu","cgs","cgrid","twr","rk","cx","dsc"];
+  function clr(){if(document.activeElement===q)return;var b=document.body.classList;if(V.some(function(c){return b.contains(c)})&&q.value){q.value="";q.dispatchEvent(new Event("input",{bubbles:true}))}}
+  new MutationObserver(function(){setTimeout(clr,60)}).observe(document.body,{attributes:true,attributeFilter:["class"]});q.addEventListener("blur",function(){setTimeout(clr,120)})})();</script>
+<style>/* v455: the View all pill looks like a connector you can open: the show pill with its round plus */
+html:root body:not(#x) #agn .nmore.va{display:inline-flex;align-items:center;gap:6px;height:27px;padding:0 4px 0 12px;border:0;border-radius:.84375rem;background:rgba(18,18,17,.3);color:#FFFFFF;font:inherit;font-size:13px;white-space:nowrap;cursor:pointer}
+html:root body:not(#x) #agn .nmore.va span{color:rgba(255,255,255,.62);font-size:12px}
+html:root body:not(#x) #agn .nmore.va i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.28);font-style:normal;font-size:13px;line-height:1}
+html:root body:not(#x) #agn .nmore.va:hover{background:rgba(18,18,17,.5)}
+</style><style>/* v456: View all in a quiet black tint that stays readable on any light background: the plus first, dark text */
+html:root body:not(#x):not(#y) #agn .nmore.va{gap:7px;height:30px;padding:0 14px 0 11px;border-radius:.9375rem;background:rgba(0,0,0,.14);color:rgba(0,0,0,.72);font-size:13px}
+html:root body:not(#x):not(#y) #agn .nmore.va span{color:inherit;font-size:13px;margin-left:-2px}
+html:root body:not(#x):not(#y) #agn .nmore.va i{width:auto;height:auto;background:none;border-radius:0;font-size:17px;font-weight:300;line-height:1;color:inherit}
+html:root body:not(#x):not(#y) #agn .nmore.va:hover{background:rgba(0,0,0,.22);color:rgba(0,0,0,.85)}
+</style><style>/* v457: no Portfolio among the intro's ways in */
+#ixcat button[data-ix="5"]{display:none!important}
+</style><style>/* v458: the intro's ways in are always shown, right under the search; no chevron */
+html body #ixtab{display:none!important}
+html body.oi #ixcat{display:flex!important;opacity:1!important;transform:translate(-50%,0)!important;top:calc(47% + 46px)!important}
+</style><style>/* v459: no Fun fact in the network cards */
+html:root body:not(#x) #agn .ins h3:not(.icx h3){display:none!important}
+html:root body:not(#x) #agn .ins:not(.icx) p.ff{display:none!important}
+</style><style>/* v460: the network card as designed: a collapse button instead of ×, the findings, and back / next to walk through the connectors (Insights first) */
+html:root body:not(#x):not(#y) #agn .ins{width:280px!important;box-sizing:border-box!important;padding:22px 22px 20px!important;border-radius:.5rem!important;background:rgba(0,0,0,.08)!important;-webkit-backdrop-filter:blur(22.5px)!important;backdrop-filter:blur(22.5px)!important;box-shadow:none!important}
+html:root body:not(#x):not(#y) #agn .ins .ih{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:16px!important}
+html:root body:not(#x):not(#y) #agn .ins .ih h2{font-size:26px!important;line-height:1.08!important;letter-spacing:-.03em!important;white-space:normal!important;margin:0!important}
+html:root body:not(#x):not(#y) #agn .ins .ih h2 br{display:none}
+html:root body:not(#x):not(#y) #agn .ins .ix{display:none!important}
+html:root body:not(#x):not(#y) #agn .ins .icol{flex:0 0 auto;width:40px;height:40px;margin:-4px -4px 0 0;border:0;border-radius:.375rem;background:rgba(0,0,0,.12);color:#121211;display:grid;place-items:center;cursor:pointer;padding:0}
+html:root body:not(#x):not(#y) #agn .ins .icol svg{transition:transform .25s ease}
+html:root body:not(#x):not(#y) #agn .ins .icol:hover{background:rgba(0,0,0,.2)}
+html:root body:not(#x):not(#y) #agn .ins.cl .icol svg{transform:rotate(180deg)}
+html:root body:not(#x):not(#y) #agn .ins.cl > :not(.ih){display:none!important}
+html:root body:not(#x):not(#y) #agn .ins h3{margin:24px 0 0!important;font-size:18px!important;line-height:1.2!important;font-weight:400!important;color:#121211!important}
+html:root body:not(#x):not(#y) #agn .ins :is(p,p.ff){font-size:15px!important;line-height:1.5!important;color:rgba(0,0,0,.56)!important}
+html:root body:not(#x):not(#y) #agn .ins .inav{display:flex;gap:4px;margin-top:24px}
+html:root body:not(#x):not(#y) #agn .ins .inav button{width:48px;height:48px;border:0;padding:0;display:grid;place-items:center;color:#121211;cursor:pointer;background:rgba(255,255,255,.45)}
+html:root body:not(#x):not(#y) #agn .ins .inav button:first-child{border-radius:1.5rem .25rem .25rem 1.5rem;background:rgba(0,0,0,.14)}
+html:root body:not(#x):not(#y) #agn .ins .inav button:last-child{border-radius:.25rem 1.5rem 1.5rem .25rem}
+html:root body:not(#x):not(#y) #agn .ins .inav button:hover{background:rgba(0,0,0,.24)}
+html:root body:not(#x):not(#y) #agn .ins .inav button:focus-visible,html:root body:not(#x):not(#y) #agn .ins .icol:focus-visible{outline:2px solid #2C3CF0;outline-offset:2px}
+html:root body:not(#x):not(#y) #agn .ngp.act{background:#121211!important;color:#FFFFFF!important}
+</style>
+<script>(function(){var COL=false;
+  var UP='<svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M1 9l7-7 7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      L='<svg width="9" height="14" viewBox="0 0 9 14" aria-hidden="true"><path d="M8 1L2 7l6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      R='<svg width="9" height="14" viewBox="0 0 9 14" aria-hidden="true"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function seq(A){return [""].concat([].map.call(A.querySelectorAll(":scope > .n .ngp"),function(b){return b.dataset.ng}))}
+  function cur(A){var a=A.querySelector(".ngp.act");return a?a.dataset.ng:""}
+  function go(A,k){var S=seq(A),i=S.indexOf(cur(A)),j=(i+k+S.length)%S.length,t=S[j];
+    if(t===""){var h=A.querySelector(".nhub:not([data-full])")||A.querySelector(".nhub");var a=A.querySelector(".ngp.act");if(a)a.click();else if(h)h.click()}
+    else{var b=A.querySelector('.ngp[data-ng="'+t+'"]');if(b)b.click()}}
+  function dress(){var A=document.getElementById("agn"),c=A&&A.querySelector(".ins");if(!c||c.dataset.v460)return;c.dataset.v460=1;
+    var ih=c.querySelector(".ih");if(ih&&!ih.querySelector(".icol")){var b=document.createElement("button");b.type="button";b.className="icol";b.setAttribute("aria-label","Collapse the card");b.setAttribute("aria-expanded",String(!COL));b.innerHTML=UP;ih.appendChild(b);
+      b.addEventListener("click",function(e){e.stopPropagation();COL=!COL;c.classList.toggle("cl",COL);b.setAttribute("aria-expanded",String(!COL))})}
+    c.classList.toggle("cl",COL);
+    if(seq(A).length>1){var n=document.createElement("div");n.className="inav";n.innerHTML='<button type="button" aria-label="Previous connection">'+L+'</button><button type="button" aria-label="Next connection">'+R+'</button>';c.appendChild(n);
+      n.addEventListener("click",function(e){var bt=e.target.closest("button");if(!bt)return;e.stopPropagation();go(A,bt===n.lastChild?1:-1)})}}
+  (function m(){var A=document.getElementById("agn");if(!A){setTimeout(m,300);return}new MutationObserver(function(){requestAnimationFrame(dress)}).observe(A,{childList:true,subtree:true})})()})();</script>
+<style>/* v461: the card's icons are icons, not the network's line layer; the agency's work connector reads Most popular work */
+html:root body:not(#x):not(#y) #agn .ins :is(.icol,.inav) svg{position:static!important;inset:auto!important;width:auto!important;height:auto!important;pointer-events:none}
+html:root body:not(#x):not(#y) #agn .ins :is(.icol,.inav) svg path{stroke:currentColor!important;stroke-width:1.8!important;fill:none!important}
+</style><style>/* v462: the card title reads as one phrase and only breaks between words */
+html:root body:not(#x):not(#y):not(#z) #agn .ins .ih h2{overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important}
+</style>
+<script>(function m(){var A=document.getElementById("agn");if(!A){setTimeout(m,300);return}new MutationObserver(function(){[].forEach.call(A.querySelectorAll(".ins .ih h2 br"),function(b){b.replaceWith(" ")})}).observe(A,{childList:true,subtree:true})})();</script>
+<style>/* v463: the expandable connector */
+html:root body:not(#x) #agn .ngp.nsx{display:inline-flex;align-items:center;gap:10px;padding:0 4px 0 13px!important}
+html:root body:not(#x) #agn .ngp.nsx i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.28);font-style:normal;font-size:14px;line-height:1}
+</style><style>/* v467: no path list over the ranking; the back button just goes back */
+html body.rk #pth#pth{display:none!important}
+</style><style>/* v468: no path list on results pages either */
+html body.twr #pth#pth,html body.cgs #pth#pth,html body.cgrid #pth#pth{display:none!important}
+</style><style>/* v469: the intro's opening, after the reference played in reverse: one card in the middle turns over, opens into a fan of works,
+   and the fan flies apart into the first canvas; the search rises with it, then the navbar drops in from the top, then the copy rises */
+#ixl{position:fixed;inset:0;z-index:45;pointer-events:none;perspective:1300px;perspective-origin:50% 50%;display:none}
+html body.ixl #ixl{display:block}
+#ixl .st{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.65,0,.35,1)}
+#ixl .c{position:absolute;left:-95px;top:-125px;width:190px;height:250px;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.65,0,.35,1),opacity .6s ease;will-change:transform}
+#ixl .c .f{position:absolute;inset:0;border-radius:.375rem;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#D6D6D4;box-shadow:0 18px 40px rgba(0,0,0,.14)}
+#ixl .c .f img{display:block;width:100%;height:100%;object-fit:cover}
+#ixl .c .b{transform:rotateY(180deg)}
+#ixl.fly .c{transition:transform .85s cubic-bezier(.55,0,.75,.2),opacity .7s ease .15s}
+/* the page waits, hidden, while the card plays */
+html body.ixl:not(.ixs) :is(#dock,#ixcat,#pth,#tbk),html body.ixl:not(.ixn) :is(#tbl,#tbr),html body.ixl:not(.ixc) :is(#ixc > *,#ixcat){opacity:0!important}
+html body.ixl #dock{translate:0 22px;transition:opacity .6s ease,translate .7s cubic-bezier(.2,.8,.2,1)}
+html body.ixl.ixs #dock{translate:0 0}
+html body.ixl :is(#tbl,#tbr){translate:0 -26px;transition:opacity .55s ease,translate .7s cubic-bezier(.2,.8,.2,1)}
+html body.ixl #tbr{transition-delay:.08s}
+html body.ixl.ixn :is(#tbl,#tbr){translate:0 0}
+html body.ixl #ixc > *,html body.ixl #ixcat{translate:0 26px;transition:opacity .6s ease,translate .75s cubic-bezier(.2,.8,.2,1)}
+html body.ixl #ixc > :nth-child(2){transition-delay:.09s}html body.ixl #ixc > :nth-child(3){transition-delay:.18s}html body.ixl #ixcat{transition-delay:.12s}
+html body.ixl.ixc #ixc > *,html body.ixl.ixc #ixcat{translate:0 0}
+html body.ixl:not(.ixs) :is(#ixc > *,#ixcat,#tbl,#tbr,#dock){transition:none!important}html body.ixl:not(.ixs) #ixs .t{opacity:0!important}
+html body.ixl #ixs{opacity:1!important;visibility:visible!important;transition:none!important}html body.ixl #hgr{visibility:hidden!important}
+@media (prefers-reduced-motion: reduce){#ixl{display:none!important}}
+</style>
+<script>(function(){
+  var RM=matchMedia("(prefers-reduced-motion: reduce)").matches,done=false;window.IXL_BUSY=!RM;
+  var L=document.createElement("div");L.id="ixl";L.setAttribute("aria-hidden","true");L.innerHTML='<div class="st"></div>';document.body.appendChild(L);var ST=L.firstChild;
+  function srcs(){return [].map.call(document.querySelectorAll('#hgr a:not([data-s="vaseline-verified"]) img'),function(i){return i.currentSrc||i.getAttribute("src")}).filter(Boolean)}
+  /* where each card of the fan sits, like the reference's cluster: spread wide, turned a little, at different depths */
+  var FAN=[[0,0,60,0],[-150,-40,-20,-14],[150,-30,10,12],[-250,40,-80,-22],[245,50,-60,20],[-70,-150,-40,-6],[90,140,-30,8],[-180,150,-110,-16],[200,-150,-120,16],[0,190,-150,0],[-300,-110,-160,-24],[310,-90,-170,24]];
+  function play(){var hw=document.documentElement;if(done||!document.body.classList.contains("oi")){hw.classList.remove("ixw");return}done=true;var b=document.body.classList;b.add("ixl");void document.body.offsetWidth;requestAnimationFrame(function(){hw.classList.remove("ixw")});
+    if(RM){window.IXL_BUSY=false;b.remove("ixl");return}
+    var S=srcs();if(!S.length){window.IXL_BUSY=false;b.remove("ixl");return}
+    var C=FAN.map(function(p,i){var c=document.createElement("div");c.className="c";c.innerHTML=i==0?'<div class="f k"></div><div class="f b k"></div>':'<div class="f"><img alt="" src="'+S[(i*5+3)%S.length]+'"></div>';
+      c.style.transform="translate3d(0,0,0) scale("+(i?0.001:.2)+")";c.style.opacity=i?0:0;ST.appendChild(c);return c});
+    var A=C[0];ST.style.transition="none";ST.style.transform="none";
+    /* v487: everything flat. 1 the cover appears quickly; 2 it flips at once, and at the edge of the flip it is gone and the works spread out from where it was;
+       3 the works fly into the canvas while the page comes in */
+    A.style.transition="transform .38s cubic-bezier(.2,.8,.2,1),opacity .2s ease";A.style.transform="translate3d(0,0,0) scale(.55)";void L.offsetWidth;
+    A.style.opacity=1;A.style.transform="translate3d(0,0,0) scale(1)";
+    setTimeout(function(){A.style.transition="transform .42s cubic-bezier(.55,0,.75,.3)";A.style.transform="translate3d(0,0,0) rotateY(90deg)"},420);
+    setTimeout(function(){A.style.transition="none";A.style.opacity=0;
+      C.forEach(function(c,i){if(!i)return;c.style.transition="none";c.style.transform="translate3d(0,0,0) scale(.15)";c.style.opacity=0});void L.offsetWidth;
+      C.forEach(function(c,i){if(!i)return;var p=FAN[i];c.style.transition="transform .75s cubic-bezier(.2,.9,.25,1),opacity .3s ease";c.style.transitionDelay=(i*.025).toFixed(3)+"s";c.style.opacity=1;c.style.transform="translate3d("+(p[0]*1.25)+"px,"+(p[1]*1.25)+"px,0) scale(.4)"})},840);/* v493: the works leave the cover at 40% of its size, spread wide */
+    /* v492: while the fan is still opening, the canvas takes its cards over and keeps them moving: no pause */
+    setTimeout(function(){window.IXL_HAND=true;window.IXL_BUSY=false;b.add("ixs")},1380);
+    setTimeout(function(){C.forEach(function(c){if(c.style.opacity!=="0"){c.style.transition="opacity .4s ease";c.style.opacity=0}})},1900);
+    setTimeout(function(){b.add("ixn")},1750);
+    setTimeout(function(){b.add("ixc")},2100);
+    setTimeout(function(){ST.innerHTML="";b.remove("ixl","ixs","ixn","ixc")},3000)}
+  function ready(){return !document.documentElement.classList.contains("ld")}
+  (function wait(){if(!ready()||!document.querySelector("#hgr a img")){setTimeout(wait,60);return}setTimeout(play,80)})();
+  setTimeout(function(){if(!done)window.IXL_BUSY=false},9000)})();</script>
+<style>/* v470: the opening cover is plain black */
+#ixl .c .f.k{background:#121211}
+</style><style>/* v471: one navbar everywhere: the bars mark, Explore / Collection with the menu, and a profile picture on the right */
+html:root body:not(#x):not(#y):not(#z) #tbr#tbr#tbr#tbr#tbr :is(.tlg,.tav,.tcb,#tbv){display:none!important}
+html:root body:not(#x):not(#y):not(#z) #tbr#tbr#tbr#tbr#tbr{top:34px!important;right:32px!important}
+#tbr .tpf{width:48px;height:48px;padding:0;border:0;border-radius:.375rem;background:#E5E5E5;display:grid;place-items:end center;overflow:hidden;cursor:pointer}
+#tbr .tpf:hover{background:#DADADA}#tbr .tpf:focus-visible{outline:2px solid #2C3CF0;outline-offset:2px}
+html:root body.oi:not(#x):not(#y) #tbl#tbl#tbl#tbl#tbl .mk{width:67px!important;height:48px!important;top:2px!important}
+html:root body.oi:not(#x):not(#y) #tbl#tbl#tbl#tbl#tbl .mk img{display:none!important}
+html:root body.oi:not(#x):not(#y) #tbl#tbl#tbl#tbl#tbl .mk .lgb{display:block!important}
+</style>
+<script>(function m(){var g=document.querySelector("#tbr .tbg")||document.getElementById("tbr");if(!g){setTimeout(m,300);return}if(g.querySelector(".tpf"))return;
+  var b=document.createElement("button");b.type="button";b.className="tpf";b.setAttribute("aria-label","Your profile: sign in or join");
+  b.innerHTML='<svg width="36" height="38" viewBox="0 0 36 38" aria-hidden="true"><circle cx="18" cy="12" r="8" fill="#B5B5B5"/><path d="M2 38c0-9 7-15 16-15s16 6 16 15z" fill="#B5B5B5"/></svg>';
+  b.addEventListener("click",function(){var t=document.querySelector("#tbr .tav");if(t)t.click()});g.appendChild(b)})();</script>
+<style>/* v472: the card's buttons and chevrons 25% smaller */
+html:root body:not(#x):not(#y):not(#z) #agn .ins .icol{width:30px!important;height:30px!important;margin:-2px -2px 0 0!important}
+html:root body:not(#x):not(#y):not(#z) #agn .ins .icol svg{transform:scale(.75)}
+html:root body:not(#x):not(#y):not(#z) #agn .ins.cl .icol svg{transform:scale(.75) rotate(180deg)}
+html:root body:not(#x):not(#y):not(#z) #agn .ins .inav{gap:3px!important;margin-top:20px!important}
+html:root body:not(#x):not(#y):not(#z) #agn .ins .inav button{width:36px!important;height:36px!important}
+html:root body:not(#x):not(#y):not(#z) #agn .ins .inav button:first-child{border-radius:1.125rem .1875rem .1875rem 1.125rem!important}
+html:root body:not(#x):not(#y):not(#z) #agn .ins .inav button:last-child{border-radius:.1875rem 1.125rem 1.125rem .1875rem!important}
+html:root body:not(#x):not(#y):not(#z) #agn .ins .inav svg{transform:scale(.75)}
+</style><style>/* v473: See all pills: quiet tint, the arrow after the words */
+html:root body:not(#x):not(#y):not(#z) #agn .nmore.va{gap:8px!important;padding:0 14px 0 16px!important;height:34px!important;border-radius:1.0625rem!important;font-size:14px!important}
+html:root body:not(#x):not(#y):not(#z) #agn .nmore.va i{font-size:15px!important;font-weight:400!important}
+</style><style>/* v474: Similar Method with its count, like a show */
+html:root body:not(#x) #agn .ngp.nsx span{color:rgba(255,255,255,.62);font-size:12px;margin-left:-4px}
+</style><style>/* v475: one container only: the list inside the open search never draws its own box, and every row has the same shape */
+html:root body:not(#x):not(#y):not(#z):not(#w) #dock#dock#dock#dock#dock #sugg#sugg#sugg{border-radius:1.25rem!important;padding:14px 10px 10px!important;background:rgba(0,0,0,.6)!important;-webkit-backdrop-filter:blur(22.5px)!important;backdrop-filter:blur(22.5px)!important}
+html:root body:not(#x):not(#y):not(#z):not(#w) #dock#dock#dock#dock#dock #sugg#sugg#sugg .sgl{background:none!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0!important;gap:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:root body:not(#x):not(#y):not(#z):not(#w) #dock#dock#dock#dock#dock #sugg#sugg#sugg .sgl > button:not(#sgdemo button):not(#sgac button){display:flex!important;align-items:center!important;gap:12px!important;height:44px!important;padding:0 6px 0 16px!important;border:0!important;border-radius:1.375rem!important;background:transparent!important;color:rgba(255,255,255,.88)!important;font-size:15px!important;text-align:left!important}
+html:root body:not(#x):not(#y):not(#z):not(#w) #dock#dock#dock#dock#dock #sugg#sugg#sugg .sgl > button:not(#sgdemo button):not(#sgac button) .tag{order:3!important;margin-left:0!important;width:auto!important;min-width:0!important;height:32px!important;padding:0 14px!important;border:0!important;border-radius:1rem!important;background:rgba(0,0,0,.18)!important;color:rgba(255,255,255,.72)!important;font-size:13px!important;letter-spacing:0!important;text-transform:none!important}
+html:root body:not(#x):not(#y):not(#z):not(#w) #dock#dock#dock#dock#dock #sugg#sugg#sugg .sgl > button:not(#sgdemo button):not(#sgac button) .l{order:1!important;flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html:root body:not(#x):not(#y):not(#z):not(#w) #dock#dock#dock#dock#dock #sugg#sugg#sugg .sgl > button:not(#sgdemo button):not(#sgac button) small{order:2!important;margin-left:auto!important;color:rgba(255,255,255,.55)!important;font-size:13px!important;white-space:nowrap!important}
+html:root body:not(#x):not(#y):not(#z):not(#w) #dock#dock#dock#dock#dock #sugg#sugg#sugg .sgl > button:not(#sgdemo button):not(#sgac button):is(:hover,:focus-visible,.sel,.hi){background:#4A4947!important;color:#FFFFFF!important}
+html:root body:not(#x):not(#y):not(#z):not(#w) #dock#dock#dock#dock#dock #sugg#sugg#sugg .sgl > button:not(#sgdemo button):not(#sgac button):is(:hover,:focus-visible,.sel,.hi) .tag{background:transparent!important;color:#FFFFFF!important}
+</style><style>/* v476: the old side panel of ranked cases and its toggle belong to an earlier version; they never show */
+html:root body:not(#x) :is(#panel,#ptog,#toast,#tip,#cntip,#fvsh,#nvact){display:none!important}
+</style><style>/* v476: the home reached by the logo shows no shortcut links or lists */
+html:root body:not(#x):not(#y) #hlinks{display:none!important}
+html:root body:not(.oi):not(#x) #ixcat{display:none!important}
+</style><style>/* v477: the ranking header in the shared header style */
+html:root body:not(#x):not(#y):not(#z) #rk .hd .k{font-size:14px!important;line-height:14px!important;letter-spacing:.14em!important;text-transform:uppercase!important;color:#15171C!important}
+html:root body:not(#x):not(#y):not(#z) #rk .hd h1{font-size:clamp(46px,4.6vw,66px)!important;line-height:1!important;font-weight:500!important;letter-spacing:-.03em!important;margin-top:22px!important;color:#151515!important;max-width:760px}
+html:root body:not(#x):not(#y):not(#z) #rk .hd p{margin-top:24px!important;max-width:620px!important;font-size:19px!important;line-height:25px!important;color:#4A4947!important}
+</style><style>/* v479: Circular Book for titles and headers */
+@font-face{font-family:"CIRB";font-weight:400;font-style:normal;src:local("Circular Std Book"),local("CircularStd-Book"),local("Circular Book"),local("CircularStd Book")}
+html:root body:not(#x):not(#y):not(#z) :is(#agn .hd h1,#twr h1,#rk .hd h1,#glb .g-h h1,#gzm .zt h2,#agn .ins .ih h2){font-family:"CIRB","Helvetica Neue",Helvetica,Arial,sans-serif!important;font-weight:400!important}
+/* the feeling / technique header in the shared header style */
+html:root body:not(#x):not(#y):not(#z) #glb .g-h .k{font-size:14px!important;line-height:14px!important;letter-spacing:.14em!important;text-transform:uppercase!important;color:#15171C!important}
+html:root body:not(#x):not(#y):not(#z) #glb .g-h h1{font-size:clamp(46px,4.6vw,66px)!important;line-height:1!important;letter-spacing:-.02em!important;margin-top:22px!important;color:#151515!important}
+html:root body:not(#x):not(#y):not(#z) #glb .g-h p{margin-top:24px!important;max-width:560px!important;font-size:19px!important;line-height:25px!important;color:#4A4947!important}
+/* the segment control: a light pill, grey dots, the current level a black bar over a light track */
+html:root body:not(#x):not(#y):not(#z) .g-pg{width:56px!important;padding:26px 0!important;gap:22px!important;border-radius:1.75rem!important;background:#E3E3E3!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:root body:not(#x):not(#y):not(#z) .g-pg button{width:7px!important;height:7px!important;padding:0!important;border:0!important;border-radius:50%!important;background:#C6C6C6!important;position:relative;overflow:hidden}
+html:root body:not(#x):not(#y):not(#z) .g-pg button[aria-current="true"]{height:36px!important;border-radius:.25rem!important;background:#CFCFCF!important}
+html:root body:not(#x):not(#y):not(#z) .g-pg button[aria-current="true"] i{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:calc(var(--p,0)*100%)!important;min-height:4px;background:#121211!important;border-radius:.25rem!important;display:block!important;transform:none!important}
+html:root body:not(#x):not(#y):not(#z) .g-pg button:hover{background:#9E9E9E!important}
+.g-lgd{position:fixed;z-index:30;padding:11px 14px;border-radius:.375rem;background:#DADADA;color:#121211;font-size:15px;line-height:1.2;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s ease,top .35s cubic-bezier(.2,.8,.2,1)}
+.g-lgd.on{opacity:1}.g-lgd i{font-style:normal;margin:0 6px 0 3px}
+/* a group's title: large Circular Book, a quiet count, and a light See all as a grid */
+html:root body:not(#x):not(#y):not(#z) #gzm .zt h2{font-size:clamp(90px,10vw,150px)!important;line-height:.95!important;letter-spacing:-.03em!important;color:#151515!important}
+html:root body:not(#x):not(#y):not(#z) #gzm .zt h2 .zn{font-family:"CIRB","Helvetica Neue",sans-serif!important;font-weight:400!important;color:#C4C4C4!important;font-size:.27em!important;vertical-align:top!important;margin-left:.25em!important;position:relative;top:.05em}
+html:root body:not(#x):not(#y):not(#z) #gzm .zt .zg{height:40px!important;padding:0 22px!important;border:0!important;border-radius:1.25rem!important;background:#DCDCDC!important;color:#121211!important;font-size:16px!important}
+html:root body:not(#x):not(#y):not(#z) #gzm .zt .zg:hover{background:#CFCFCF!important}
+</style>
+<script>(function(){var L=document.createElement("div");L.className="g-lgd";L.setAttribute("aria-live","polite");document.body.appendChild(L);
+  function E(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function upd(){var b=document.body.classList,on=(b.contains("glb")||b.contains("clu"))&&window.GLOBE&&GLOBE.level;if(!on){L.classList.remove("on");return}
+    var pgs=[].filter.call(document.querySelectorAll(".g-pg"),function(p){return p.getBoundingClientRect().width>0}),pg=pgs[pgs.length-1];if(!pg){L.classList.remove("on");return}
+    var cur=pg.querySelector('[aria-current="true"]')||pg.querySelector("button"),r=0,names=[];try{names=GLOBE.level(r)||[]}catch(e){}if(!names.length){L.classList.remove("on");return}
+    var html=names.slice(0,4).map(E).join('<i>\u2022</i>');if(L.innerHTML!==html)L.innerHTML=html;var pr=pg.getBoundingClientRect(),cr=cur.getBoundingClientRect();var top=cr.top+cr.height/2-16,hd=document.querySelector("#glb .g-h p")||document.querySelector("#glb .g-h");if(hd&&b.contains("glb")&&!document.querySelector("#gzm.on")){var hr=hd.getBoundingClientRect();if(top<hr.bottom+16)top=hr.bottom+16}L.style.left=(pr.right+14)+"px";L.style.top=top+"px";L.classList.add("on")}
+  setInterval(upd,300);addEventListener("resize",upd)})();</script>
+<script>/* v479: a group's "See all as a grid" opens the results page in the current design, with no filters */
+(function(){function tally(L,f){var d={};L.forEach(function(c){f(c).forEach(function(x){d[x]=(d[x]||0)+1})});return Object.keys(d).sort(function(a,b){return d[b]-d[a]})[0]}
+  document.addEventListener("click",function(e){var g=e.target.closest&&e.target.closest("#gzm .zg");if(!g||!window.TWR)return;var zs=g.closest(".zs"),h=zs&&zs.querySelector("h2");if(!zs||!h)return;
+    var seen={},L=[];[].forEach.call(zs.querySelectorAll(".zi[data-s]"),function(z){var s=z.dataset.s;if(seen[s])return;seen[s]=1;var c=(window.CASE&&CASE[s])||CASES.filter(function(x){return x.s===s})[0];if(c)L.push(c)});if(!L.length)return;
+    e.preventDefault();e.stopImmediatePropagation();L.sort(function(a,b){return (b.aw||0)-(a.aw||0)});
+    var name=(h.firstChild&&h.firstChild.nodeType==3?h.firstChild.textContent:h.textContent).trim(),from=window.GLOBE&&GLOBE.label?GLOBE.label():"",kind=document.querySelector("#glb .g-h .k");kind=kind?kind.textContent.trim():"Feeling";
+    var td=tally(L,function(c){return (c.ds||[]).map(function(x){return String(x).replace(/ \/ .*/,"").trim()}).filter(function(x){return x&&!/^Best of|Pencil|Brand-Side|In-House/.test(x)})}),ts=tally(L,function(c){return c.sector?[c.sector]:[]}),
+      gold=L.filter(function(c){var f=CASE[c.s]||c;return (f.awl||[]).some(function(a){return /^(Gold|Best of|Black|Grand)/.test(a[0])})}).length;
+    try{if(window.GLOBE&&GLOBE.on())GLOBE.close()}catch(x){}document.body.classList.add("twnf");TWR.open(name,L);
+    var T=document.getElementById("twr");if(T){var k=T.querySelector(".k"),hh=T.querySelector("h1"),ds=T.querySelector(".ds");if(k)k.textContent=kind;if(hh)hh.textContent=name+" in "+L.length+" work"+(L.length==1?"":"s");
+      if(ds)ds.textContent=(from?from+" works that also feel "+name.toLowerCase()+". ":"")+(td||ts?"Most common in "+(td?td.toLowerCase():"")+(ts?(td?" and ":"")+ts.toLowerCase()+" brands":"")+". ":"")+gold+" of the "+L.length+" won Gold or better."}},true);
+  new MutationObserver(function(){var b=document.body.classList;if(!b.contains("twr")&&b.contains("twnf"))b.remove("twnf")}).observe(document.body,{attributes:true,attributeFilter:["class"]})})();</script>
+<style>html body.twnf #twc{display:none!important}</style>
+<style>/* v479: the intro shows the original One Club logo; the bars mark takes over once you leave it */
+html:root body.oi:not(#x):not(#y):not(#z) #tbl#tbl#tbl#tbl#tbl#tbl .mk{width:160px!important;height:123px!important;top:-8px!important}
+html:root body.oi:not(#x):not(#y):not(#z) #tbl#tbl#tbl#tbl#tbl#tbl .mk img{display:block!important;width:160px!important;height:auto!important;opacity:1!important;filter:none!important}
+html:root body.oi:not(#x):not(#y):not(#z) #tbl#tbl#tbl#tbl#tbl#tbl .mk .lgb{display:none!important}
+</style><style>/* v480: in the intro the open search is only as tall as its list, and the categories step aside while it is open */
+html:root body.oi:not(#x):not(#y):not(#z):not(#w) #dock#dock#dock#dock #sugg#sugg#sugg#sugg{height:auto!important;min-height:0!important;max-height:calc(100vh - 220px)!important;bottom:auto!important;overflow:auto!important}
+html:root body.oi:not(#x):not(#y):not(#z):not(#w) #dock#dock#dock#dock #sugg#sugg#sugg#sugg .sgl{height:auto!important;min-height:0!important}
+html body.oi.sgd #ixcat,html body.oi.sga #ixcat,html body.oi:has(#sugg:not([hidden])) #ixcat{opacity:0!important;pointer-events:none!important}
+</style><style>/* v480: while the set paths show, the old suggestion rows take no room; results pages show no award pills under the pictures */
+html:root body:not(#x):not(#y):not(#z):not(#w) #dock#dock#dock#dock #sugg#sugg#sugg#sugg .sgl:has(> #sgdemo) > :not(#sgdemo):not(#sgac){display:none!important}
+html:root body:not(#x):not(#y):not(#z):not(#w) #dock#dock#dock#dock #sugg#sugg#sugg#sugg .sgl:has(> #sgac:not(:empty)) > :not(#sgac){display:none!important}
+html:root body:not(#x):not(#y) #twr .cd .ap{display:none!important}
+</style><style>/* v481: the path list only ever appears in a network */
+html:root body:not(.agn) #pth#pth#pth{display:none!important;opacity:0!important;pointer-events:none!important}
+html:root body.agn #pth#pth{transition-delay:0s}
+</style><style>/* v482: no dark number tooltip on the pager */
+html:root body:not(#x) :is(.g-pg-tip,.gpt,#glb .g-tip,.g-pg + .tip){display:none!important}
+html:root body:not(#x):not(#y):not(#z) .g-pg button[aria-current="true"] i{height:100%!important}
+</style>
+<script>(function(){
+  function level(){if(document.querySelector("#gzm.on"))return 1;return 0}
+  function mark(){[].forEach.call(document.querySelectorAll(".g-pg"),function(pg){var z=level();[].forEach.call(pg.querySelectorAll("button[data-z]"),function(b){var on=+b.dataset.z===z;b.setAttribute("aria-current",String(on));if(b.textContent!==String(+b.dataset.z+1))b.textContent=String(+b.dataset.z+1);b.classList.toggle("act",on)})})}
+  setInterval(mark,250);
+  document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".g-pg button");if(!b)return;e.preventDefault();e.stopImmediatePropagation();var z=+(b.dataset.z||b.dataset.r||0);
+    if(z===0){var bk=document.querySelector("#gzm .zbk, #gzm [data-back]");if(document.querySelector("#gzm.on")){if(bk)bk.click();else{var ev=new KeyboardEvent("keydown",{key:"Escape",bubbles:true});document.dispatchEvent(ev)}}return}
+    if(z===1){if(!document.querySelector("#gzm.on")){var t=document.querySelector("#glb .g-tag");if(t)t.click()}return}
+    if(z===2){var go=function(){var g=document.querySelector("#gzm.on .zs:not([hidden]) .zg")||document.querySelector("#gzm.on .zg");if(g)g.click()};if(!document.querySelector("#gzm.on")){var t2=document.querySelector("#glb .g-tag");if(t2)t2.click();setTimeout(go,900)}else go()}},true);
+  /* the old hover tip with a number */
+  document.addEventListener("pointerover",function(e){if(e.target.closest&&e.target.closest(".g-pg")){[].forEach.call(document.querySelectorAll("body > *"),function(x){if(x.className&&/tip/.test(String(x.className))&&x.textContent.trim().match(/^\d+$/))x.style.display="none"})}},true)})();</script>
+<style>/* v483: the zoom control as designed: dots, the current level a square with its number; the legend a grey box beside it */
+html:root body:not(#x):not(#y):not(#z):not(#w) .g-pg{width:52px!important;padding:20px 0!important;gap:22px!important;border-radius:1.625rem!important;background:#D9D9D9!important;align-items:center!important}
+html:root body:not(#x):not(#y):not(#z):not(#w) .g-pg button{width:5px!important;height:5px!important;border-radius:50%!important;background:#555555!important;color:transparent!important;font-size:0!important}
+html:root body:not(#x):not(#y):not(#z):not(#w) .g-pg button[aria-current="true"]{width:32px!important;height:32px!important;border-radius:.25rem!important;background:#B3B3B3!important;color:#4A4A4A!important;font:400 15px/32px "CIRB","Helvetica Neue",Helvetica,Arial,sans-serif!important;text-align:center!important}
+html:root body:not(#x):not(#y):not(#z):not(#w) .g-pg button[aria-current="true"] i{display:none!important}
+html:root body:not(#x):not(#y):not(#z):not(#w) .g-pg button:not([aria-current="true"]):hover{background:#222!important}
+html body .g-lgd{height:32px;padding:0 14px;display:flex;align-items:center;border-radius:.25rem;background:#B8B8B8;color:#121211;font:400 15px/1 "CIRB","Helvetica Neue",Helvetica,Arial,sans-serif}
+html body .g-lgd i{color:#555;margin:0 7px;font-size:11px}
+</style>
+<style>/* v484: the active level is a ring that fills as its time runs; hovering a level shows it as a square with its number */
+html:root body:not(#x):not(#y):not(#z):not(#w):not(#v) .g-pg button{width:5px!important;height:5px!important;border-radius:50%!important;background:#555555!important;color:transparent!important;font-size:0!important;transition:none!important}
+html:root body:not(#x):not(#y):not(#z):not(#w):not(#v) .g-pg button.act{width:20px!important;height:20px!important;border-radius:50%!important;background:conic-gradient(#555555 calc(var(--rp,0)*1turn),#B3B3B3 0)!important;-webkit-mask:radial-gradient(circle,transparent 6.5px,#000 7px);mask:radial-gradient(circle,transparent 6.5px,#000 7px)}
+html:root body:not(#x):not(#y):not(#z):not(#w):not(#v) .g-pg button:not(.act):hover,html:root body:not(#x):not(#y):not(#z):not(#w):not(#v) .g-pg button:not(.act):focus-visible{width:32px!important;height:32px!important;border-radius:.25rem!important;background:#B3B3B3!important;color:#4A4A4A!important;font:400 15px/32px "CIRB","Helvetica Neue",Helvetica,Arial,sans-serif!important;text-align:center!important;outline:none}
+</style>
+<script>(function(){var t0=performance.now(),last=-1,DUR=6500;
+  (function tick(now){requestAnimationFrame(tick);var a=document.querySelector(".g-pg button.act");if(!a)return;var z=+a.dataset.z;if(z!==last){last=z;t0=now}var p=Math.min(1,(now-t0)/DUR);a.style.setProperty("--rp",p.toFixed(3));
+    /* the overview's time runs out: zoom into a group */
+    if(p>=1&&z===0&&document.body.classList.contains("glb")&&!document.querySelector("#gzm.on")&&!document.querySelector(".g-pg:hover")){last=-1;var t=document.querySelector("#glb .g-tag");if(t)t.click()}})(performance.now())})();</script>
+<style>/* v486: in the intro the logo is 15% smaller and lines up with the copy's left edge */
+html:root body.oi:not(#x):not(#y):not(#z):not(#w) #tbl#tbl#tbl#tbl#tbl#tbl .mk{width:136px!important;height:105px!important}
+html:root body.oi:not(#x):not(#y):not(#z):not(#w) #tbl#tbl#tbl#tbl#tbl#tbl .mk img{width:136px!important}
+</style>
+<script>(function(){function al(){if(!document.body.classList.contains("oi"))return;var mk=document.querySelector("#tbl .mk"),im=mk&&mk.querySelector("img"),h=document.querySelector("#ixc h1");if(!im||!h)return;var d=h.getBoundingClientRect().left-im.getBoundingClientRect().left;if(Math.abs(d)>.5){var cur=parseFloat(mk.style.getPropertyValue("margin-left"))||0;mk.style.setProperty("margin-left",(cur+d).toFixed(1)+"px","important")}}
+  setInterval(al,400);addEventListener("resize",al);new MutationObserver(function(){if(!document.body.classList.contains("oi")){var mk=document.querySelector("#tbl .mk");if(mk)mk.style.removeProperty("margin-left")}}).observe(document.body,{attributes:true,attributeFilter:["class"]})})();</script>
+<style>/* v488: the intro and the home sit on white */
+html body,html body.oi,html body.oi #ixs,html body.oi #oi,html body.hgo{background-color:#FFFFFF!important}
+#ixs{background:#FFFFFF!important}
 </style></body>
 </html>
